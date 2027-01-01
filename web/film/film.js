@@ -34,20 +34,28 @@ export class Film {
         vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: frag, ...extra })));
       return s;
     };
+    // glow: bright parts are shrunk, blurred and added back (only when look.bloom is set)
+    const bw = Math.round(w / 5), bh = Math.round(h / 5), soft = { type: THREE.HalfFloatType, depthBuffer: false };
+    this.ping = new THREE.WebGLRenderTarget(bw, bh, soft); this.pong = new THREE.WebGLRenderTarget(bw, bh, soft);
+    this.blur = quad(`uniform sampler2D a; uniform vec2 d; uniform float cut; varying vec2 u; void main(){ vec3 s = vec3(0.); float n = 0.;
+      for (int i = -9; i <= 9; i++) { float k = exp(-float(i * i) / 32.); vec3 c = texture2D(a, u + d * float(i)).rgb; s += max(c - cut, 0.) * k; n += k; } gl_FragColor = vec4(min(s / n, vec3(6.)), 1.); }`,
+      { a: { value: null }, d: { value: new THREE.Vector2() }, cut: { value: 1 } });
     this.flat = new THREE.Camera();
     this.addPass = quad('uniform sampler2D a; uniform float k; uniform vec2 o; varying vec2 u; void main(){ gl_FragColor = vec4(min(texture2D(a, u + o).rgb, vec3(4.)) * k, 1.); }',
       { a: { value: this.one.texture }, k: { value: 1 }, o: { value: new THREE.Vector2() } }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
-    this.grade = quad(`uniform sampler2D a; uniform float exposure, sat, contrast; varying vec2 u;
+    this.grade = quad(`uniform sampler2D a, b; uniform float exposure, sat, contrast, bloom; varying vec2 u;
       float luma(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
       void main(){
-        vec3 c = texture2D(a, u).rgb * exposure;
+        vec3 c = (texture2D(a, u).rgb + texture2D(b, u).rgb * bloom) * exposure;
         c = mix(vec3(luma(c)), c, sat);
         c = max(c, 0.);
-        c = mix(c, .62 + .38 * (1. - exp(-(c - .62) / .38)), step(.62, c));       // soft highlight shoulder
+        if (bloom > 0.) {                                                         // glowing colours keep their hue
+          float m = max(c.r, max(c.g, c.b)); if (m > .62) { float n = .62 + .38 * (1. - exp(-(m - .62) / .7)); c = mix(c * n / m, 1. - exp(-c * 1.15), .8 * smoothstep(.9, 2.2, m)); } }
+        else c = mix(c, .62 + .38 * (1. - exp(-(c - .62) / .38)), step(.62, c));       // soft highlight shoulder
         c = pow(c, vec3(1. / 2.2));
         c = mix(c, c * c * (3. - 2. * c), contrast);
         gl_FragColor = vec4(c, 1.);
-      }`, { a: { value: this.sum.texture }, exposure: { value: look.exposure }, sat: { value: look.saturation }, contrast: { value: look.contrast } });
+      }`, { a: { value: this.sum.texture }, b: { value: this.ping.texture }, bloom: { value: look.bloom ?? 0 }, exposure: { value: look.exposure }, sat: { value: look.saturation }, contrast: { value: look.contrast } });
   }
 
   aim(light, dir, centre, size, jitter) {
@@ -60,10 +68,13 @@ export class Film {
 
   // shot.update(t) poses everything; shot.focus() says which area needs shadows
   render(shot, t, samples) {
-    const { renderer: r, look } = this, { scene, camera } = shot;
+    const { renderer: r } = this, { scene, camera } = shot;
     if (!this.ready) { scene.add(...this.lights); this.ready = true; }
     r.setRenderTarget(this.sum); r.setClearColor(0, 0); r.clear();
-    shot.cull?.(t);
+    shot.cull?.(t);                                        // a film with several shots picks the current one here
+    const look = { ...this.look, ...shot.mood?.(t) };      // and may change the light (night, glow)
+    this.sun.color.set(look.sunColor); this.sky.color.set(look.skyLight);
+    this.fill.color.set(look.fillSky); this.fill.groundColor.set(look.fillGround); this.fill.intensity = look.fill;
     const d = new THREE.Vector3(), j = new THREE.Vector3(), base = look.sunDir.clone().normalize();
     for (let i = 0; i < samples; i++) {
       const h = [2, 3, 5, 7].map(b => halton(i + 1, b));
@@ -84,6 +95,11 @@ export class Film {
       r.setRenderTarget(this.sum); r.render(this.addPass, this.flat);
     }
     camera.clearViewOffset();
+    const g = this.grade.children[0].material.uniforms, b = this.blur.children[0].material.uniforms;
+    g.exposure.value = look.exposure; g.bloom.value = look.bloom ?? 0;
+    if (look.bloom) for (const [from, to, x, y, cut] of [[this.sum, this.pong, 1, 0, look.glowFrom ?? 1], [this.pong, this.ping, 0, 1, 0], [this.ping, this.pong, 2.6, 0, 0], [this.pong, this.ping, 0, 2.6, 0]]) {
+      b.a.value = from.texture; b.d.value.set(x / this.ping.width, y / this.ping.height); b.cut.value = cut; r.setRenderTarget(to); r.clear(); r.render(this.blur, this.flat);
+    }
     r.setRenderTarget(null); r.render(this.grade, this.flat);
   }
 }

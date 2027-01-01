@@ -52,6 +52,13 @@ export const animations = [
     }),
   },
   {
+    name: 'Flee', duration: .5, travel: true,               // running away, arms in the air
+    pose: t => add(stride(t, 'L', RUN), stride((t + .5) % 1, 'R', RUN), {
+      Hips: [6, -9 * wave(t), 0], Spine: [2, 16 * wave(t), 0], Head: [-8, -9 * wave(t), 0], UpperArmL: [-150, 0, 18], UpperArmR: [-150, 0, -18], LowerArmL: [50, 0, 0], LowerArmR: [50, 0, 0],
+      air: .42 * (bump(t, .27, .17) + bump(t, .77, .17)), shock: 1,
+    }),
+  },
+  {
     name: 'Jump', duration: 1.7, plant: true,
     pose: (() => {
       const stand = breathe(0);
@@ -176,5 +183,69 @@ export const animations = [
       return add(breathe(t), { Spine: [5 * k, 0, 0], Head: [9 * k, 0, 0], UpperArmL: [-62 - 9 * k, -30, 4], UpperArmR: [-62 - 9 * k, 30, -4],
         LowerArmL: [-66 - 14 * k, 0, 0], LowerArmR: [-66 - 14 * k, 0, 0], mouth: [1, .5 + 1.2 * (1 - k)], blink: k });
     },
+  },
+
+  // ---- acting for the hammer story ----
+  {
+    name: 'Pull', duration: .9, plant: true,                // both fists on a handle, heaving
+    pose: t => {
+      const k = .5 + .5 * wave(t), j = wave(t * 6) * 2;
+      return add(crouch(.34 + .2 * k), { Hips: [14 - 12 * k, 0, 0], Spine: [16 - 20 * k, j, 0], Head: [-8 + 12 * k, 0, j],
+        UpperArmL: [-62 + 12 * k, -36, 4], UpperArmR: [-62 + 12 * k, 36, -4], LowerArmL: [-22 + 14 * k, 0, 0], LowerArmR: [-22 + 14 * k, 0, 0],
+        UpperLegL: [0, 0, 10], UpperLegR: [0, 0, -10], blink: .75 + .2 * k, mouth: [1.1, .45] });
+    },
+  },
+  {
+    name: 'Raise', duration: 2, plant: true,                // trophy in the right hand, other fist out
+    pose: t => add(breathe(t), {
+      Spine: [-7, -8 + 3 * wave(t), 5], Head: [-9, 4 * wave(t), 5], UpperArmR: [-8, 0, -158 + 5 * wave(t * 2)], LowerArmR: [-6, 0, 0],
+      UpperArmL: [-28, 0, 44 + 4 * wave(t * 2)], LowerArmL: [-52, 0, 0], UpperLegL: [0, 0, 11], UpperLegR: [0, 0, -11], mouth: [1.2, 1.55], blink: bump(t, .6, .05),
+    }),
+  },
+  {
+    name: 'Show', duration: 2, plant: true,                 // holding a small thing out and staring at it
+    pose: t => add(breathe(t), { Spine: [3, 0, 0], Head: [13, -7, 0], UpperArmR: [-74, 20, -3], LowerArmR: [-26, 0, 0], UpperArmL: [-6, 0, 3],
+      mouth: [.55, -.35], blink: .25 + bump(t, .25, .04) + bump(t, .36, .04) + bump(t, .8, .04) }),
+  },
+  {
+    name: 'Laugh', duration: .5, plant: true,
+    pose: t => { const k = .5 + .5 * wave(t); return add(crouch(.1 + .07 * k), { Hips: [6, 0, 0], Spine: [4 + 11 * k, 0, 3], Head: [-16 + 10 * k, 0, 5],
+      UpperArmL: [-46, -42, 0], LowerArmL: [-74, 0, 0], UpperArmR: [-88 - 10 * k, 0, -10], LowerArmR: [-12, 0, 0], blink: 1, mouth: [1.3, 1.6 + .6 * k] }); },
+  },
+  {
+    name: 'Swing', duration: .7, plant: true,               // overhead wind-up, smash, hold
+    pose: keys([[0, { ...crouch(.15), Spine: [-14, 0, 0], Hips: [-5, 0, 0], UpperArmL: [-168, -14, 6], UpperArmR: [-168, 14, -6], LowerArmL: [-34, 0, 0], LowerArmR: [-34, 0, 0], mouth: [1.1, 1.6] }],
+      [.3, { ...crouch(.28), Spine: [-22, 0, 0], Hips: [-8, 0, 0], UpperArmL: [-182, -14, 6], UpperArmR: [-182, 14, -6], LowerArmL: [-46, 0, 0], LowerArmR: [-46, 0, 0], mouth: [1.2, 1.9] }],
+      [.5, { ...crouch(.62), Spine: [30, 0, 0], Hips: [20, 0, 0], Head: [-26, 0, 0], UpperArmL: [-58, -14, 4], UpperArmR: [-58, 14, -4], LowerArmL: [-6, 0, 0], LowerArmR: [-6, 0, 0], mouth: [1.2, 1.9] }, ease.in],
+      [1, { ...crouch(.5), Spine: [25, 0, 0], Hips: [18, 0, 0], Head: [-22, 0, 0], UpperArmL: [-55, -14, 4], UpperArmR: [-55, 14, -4], LowerArmL: [-6, 0, 0], LowerArmR: [-6, 0, 0], mouth: [1.2, 1.5] }]]),
+  },
+  {
+    name: 'Hit', duration: .5, plant: true,                 // one-handed tap
+    pose: keys([[0, { Spine: [-8, 0, 0], UpperArmR: [-150, 0, -8], LowerArmR: [-40, 0, 0], UpperArmL: [-20, 0, 24], mouth: [.8, .6] }], [.45, { Spine: [-10, 0, 0], UpperArmR: [-165, 0, -8], LowerArmR: [-50, 0, 0], UpperArmL: [-24, 0, 28], mouth: [.8, .6] }],
+      [.7, { ...crouch(.2), Spine: [18, 0, 0], UpperArmR: [-78, 0, -4], LowerArmR: [-8, 0, 0], UpperArmL: [14, 0, 24], mouth: [.8, .6] }, ease.in], [1, { ...crouch(.16), Spine: [14, 0, 0], UpperArmR: [-82, 0, -4], LowerArmR: [-8, 0, 0], UpperArmL: [10, 0, 24], mouth: [.8, .6] }]]),
+  },
+  {
+    name: 'Blast', duration: .6, plant: true,               // weapon aimed up at the enemy, recoiling
+    pose: t => add(crouch(.28), { Hips: [6, 0, 0], Spine: [9 + 2 * wave(t * 2), 0, 2 * wave(t * 3)], Head: [-16, 0, 0], UpperLegL: [-16, 0, 6], UpperLegR: [18, 0, -6],
+      UpperArmL: [24, 0, 42], UpperArmR: [-146 + 4 * wave(t * 3), 0, -16], LowerArmL: [-30, 0, 0], LowerArmR: [-10, 0, 0], mouth: [1.2, 1.8] }),
+  },
+  {
+    name: 'Stomp', duration: 1.5, travel: true,             // slow, heavy, arms out
+    pose: t => add(stride(t, 'L', { ...WALK, thigh: 31, lift: 56, arm: 26, out: 20, elbow: 34, lean: 0 }), stride((t + .5) % 1, 'R', { ...WALK, thigh: 31, lift: 56, arm: 26, out: 20, elbow: 34, lean: 0 }),
+      { Hips: [6, -9 * wave(t), 6 * wave(t, .25)], Spine: [10, 14 * wave(t), -7 * wave(t, .25)], Head: [-4, -5 * wave(t), 0], mouth: [1.1, 1.3] }),
+  },
+  {
+    name: 'Roar', duration: 1.2, plant: true,
+    pose: t => add(crouch(.22), { Hips: [-4, 0, 0], Spine: [-15 + 2 * wave(t * 6), 0, 0], Head: [-14, 7 * wave(t * 3), 0], UpperArmL: [-52, 0, 72 + 4 * wave(t * 5)], UpperArmR: [-52, 0, -72 - 4 * wave(t * 5)],
+      LowerArmL: [-88, 0, 0], LowerArmR: [-88, 0, 0], UpperLegL: [0, 0, 12], UpperLegR: [0, 0, -12], mouth: [1.35, 2.4] }),
+  },
+  {
+    name: 'Chomp', duration: .32, plant: true,
+    pose: t => add(crouch(.15), { Spine: [8, 0, 0], Head: [-6 + 9 * wave(t), 0, 0], UpperArmL: [-70, -34, 0], UpperArmR: [-70, 34, 0], LowerArmL: [-84, 0, 0], LowerArmR: [-84, 0, 0], UpperLegL: [0, 0, 10], UpperLegR: [0, 0, -10], mouth: [1.2, 1.3 + 1.2 * wave(t)] }),
+  },
+  {
+    name: 'Reach', duration: .7, plant: true,               // grabbing upwards, pushing to the front
+    pose: t => add(crouch(.1 + .08 * wave(t * 2)), { Spine: [12, 7 * wave(t), 0], Head: [-20, 0, 5 * wave(t)], UpperArmL: [-136 + 16 * wave(t), 0, 8], UpperArmR: [-136 - 16 * wave(t), 0, -8],
+      LowerArmL: [-16 + 12 * wave(t, .2), 0, 0], LowerArmR: [-16 - 12 * wave(t, .2), 0, 0], mouth: [1.15, 1.6] }),
   },
 ];

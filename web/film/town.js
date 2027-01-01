@@ -50,7 +50,7 @@ export async function createTown() {
     const m = new THREE.Mesh(g, GROUND[kind]); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
   };
   // ---- ground ----
-  slab('grass', 0, -200, 2400, 2000, -.06);
+  slab('grass', 0, -200, 2400, 2000, -.25);
   const CROSS = [52, 150];
   slab('asphalt', 0, 90, 26, 260, 0);
   for (const z of CROSS) slab('asphalt', 0, z, 460, 18, .004);
@@ -111,25 +111,33 @@ export async function createTown() {
 
   // ---- sky: blue gradient with soft drifting cloud wisps ----
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 } },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, night: { value: 0 }, ember: { value: 0 } },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float t; varying vec3 d; ${NOISE}
+    fragmentShader: `uniform float t, night, ember; varying vec3 d; ${NOISE}
       void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
         vec3 c = mix(vec3(.50, .80, .98), vec3(.055, .33, .86), pow(smoothstep(0., .62, y), .62));
         vec2 p = n.xz / (y + .22) * 1.5 + vec2(t * .004, 0.);
         float f = smoothstep(.54, .84, fbm(p * vec2(1.2, 2.1) + 3.1)) * smoothstep(.05, .2, y);
-        c = mix(c, vec3(1.), f * .85); gl_FragColor = vec4(c, 1.); }` }));
+        c = mix(c, vec3(1.), f * .85);
+        if (night > 0.) {
+          vec3 k = mix(vec3(.075, .10, .30), vec3(.012, .018, .085), smoothstep(0., .6, y));
+          vec2 g = vec2(atan(n.x, -n.z) * 60., n.y * 70.), ce = floor(g); float s = h21(ce); vec2 o = fract(g) - .5 - .6 * (vec2(h21(ce + 3.), h21(ce + 7.)) - .5);
+          k += step(.86, s) * smoothstep(.11, .03, length(o)) * vec3(.9, .95, 1.2) * (.5 + .8 * h21(ce + 1.)) * smoothstep(.02, .2, y);
+          float m = distance(n, normalize(vec3(.34, .50, -.8))); k += smoothstep(.066, .058, m) * vec3(1.9, 1.8, 1.35) + .22 * exp(-m * 9.) * vec3(.5, .6, 1.);
+          k = mix(k, vec3(.10, .12, .32), f * .5); k += ember * vec3(.9, .20, .05) * exp(-abs(n.x + .2) * 3.5) * smoothstep(.75, 0., y);
+          c = mix(c, k, night); }
+        gl_FragColor = vec4(c, 1.); }` }));
   sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
   scene.fog = new THREE.Fog(new THREE.Color().setRGB(.50, .80, .98), 230, 1700);
 
   // ---- turn the queued copies into instanced meshes ----
-  const live = [], NO_SHADOW = /Tower\d|Mountains|Cloud|Balloon/;
+  const live = [], NO_SHADOW = /Volcano|Tower\d|Mountains|Cloud|Balloon/;
   const c = new THREE.Color();
   const build = (key, hs) => {
     const name = key.replace('*', ''); if (!kit[name]) throw new Error('No kit part ' + name);
     return kit[name].map(src => {
       const mat = src.material; mat.envMapIntensity = .9;
-      if (name === 'Cloud') { mat.emissive.set(0xbfd9ff); mat.emissiveIntensity = .3; }
+      if (name === 'Cloud') { mat.name = 'Cloud'; mat.emissive.set(0xbfd9ff); mat.emissiveIntensity = .3; }
       if (/Lamp/.test(mat.name)) { mat.emissive.set(0xffe9a8); mat.emissiveIntensity = .5; }
       const im = new THREE.InstancedMesh(src.geometry, mat, hs.length);
       hs.forEach((h, i) => { im.setMatrixAt(i, matrix(h)); if (mat.name === 'Tint') im.setColorAt(i, c.set(h.tint ?? '#ffffff')); });
@@ -145,6 +153,17 @@ export async function createTown() {
         const blocks = {};                               // split by city block so unseen blocks are skipped
         for (const h of hs) (blocks[`${Math.floor(h.z / 64)},${Math.sign(Math.round(h.x / 50))}`] ??= []).push(h);
         for (const b of Object.values(blocks)) build(key, b);
+      }
+    },
+    // 0 day, 1 night: sky, haze, windows and lamps
+    setNight(k, ember = 0) {
+      sky.material.uniforms.night.value = k; sky.material.uniforms.ember.value = ember;
+      scene.fog.color.setRGB(.50 - .44 * k + .10 * ember * k, .80 - .72 * k, .98 - .74 * k);
+      for (const ms of Object.values(kit)) for (const { material: m } of ms) {
+        if (m.name === 'Glass') { m.emissive.set(0xffb648); m.emissiveIntensity = .85 * k; }
+        if (/Lamp/.test(m.name)) m.emissiveIntensity = .5 + 1.9 * k;
+        if (m.name === 'Glow_ff7419') { m.emissiveIntensity = 2.4 * k; m.color.set(k ? 0xff7419 : 0x6b4a5e); }
+        if (m.name === 'Cloud') m.emissiveIntensity = .3 * (1 - k);
       }
     },
     sync() {                                             // push moved live objects to the GPU

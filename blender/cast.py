@@ -90,6 +90,19 @@ def hair(m, style, c):
         for i in range(7):
             m.ball(c, (-.45 + .15 * i, .1 + .2 * (i % 2), 5.24), .24, (1, 1.2, .8), sub=2)
 
+def rigged(m, name, sharp=50):
+    body = m.finish("Body", sharp=sharp)
+    arm = bpy.data.armatures.new("Rig"); rig = bpy.data.objects.new("Rig", arm)
+    bpy.context.scene.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for n, (parent, p) in BONES.items():
+        b = arm.edit_bones.new(n); b.head, b.tail, b.roll = p, Vector(p) + Vector((0, 0, .3)), 0
+        if parent: b.parent = arm.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    body.parent = rig; body.modifiers.new("Armature", "ARMATURE").object = rig
+    export(GLB / f"cast/{name}.glb", export_skins=True)
+    print("CAST", name, sum(len(p.vertices) - 2 for p in body.data.polygons), "tris")
+
 def extras_on(m, extras, hair):
     """Small add-ons that give a character a personality."""
     for e in extras:
@@ -122,6 +135,42 @@ def extras_on(m, extras, hair):
             m.bone = "Spine"
             for i in range(10):
                 m.box("#1f2330", (-.9 + .2 * i, -.515, 3.08 + .2 * (i % 2)), (.2, .04, .2), 0)
+
+def golem(name, core, rocks, eyes):
+    """A rock giant on the same skeleton: a core that shows through the cracks."""
+    reset(); m = Model(); rnd = random.Random(8)
+    def shell(c, s, n, gap=.07, skip=None):
+        m.box(core, c, [v - .12 for v in s], .04, 1)
+        cell = [s[i] / n[i] for i in range(3)]
+        for i in range(n[0]):
+            for j in range(n[1]):
+                for k in range(n[2]):
+                    if all(0 < q < n[a] - 1 for a, q in enumerate((i, j, k))): continue
+                    if skip and j == 0 and (i, k) in skip: continue
+                    o = [c[a] + (q + .5) * cell[a] - s[a] / 2 for a, q in enumerate((i, j, k))]
+                    m.box(rnd.choice(rocks), o, [cell[a] - gap + rnd.uniform(0, .05) for a in range(3)], .07, 1,
+                          rot=[rnd.uniform(-.07, .07) for _ in range(3)])
+    m.bone = "Hips"; shell((0, 0, 2.2), (1.9, 1.0, .55), (3, 2, 1))
+    m.bone = "Spine"; shell((0, 0, 3.25), (2.3, 1.25, 1.6), (4, 2, 3))
+    for x in (-1, 1): m.box(rocks[0], (1.15 * x, .05, 4.15), (1.25, 1.3, .6), .12, 2, rot=(0, .3 * x, 0))
+    m.bone = "Head"; shell((0, 0, 4.62), (1.35, 1.25, 1.15), (3, 2, 3), skip={(0, 1), (1, 1), (2, 1), (1, 0), (0, 0), (2, 0)})
+    m.box(rocks[2], (0, -.6, 4.5), (1.12, .12, .82), .05, 1)
+    m.box(rocks[1], (0, -.62, 4.9), (1.3, .25, .26), .08, 2, rot=(.15, 0, 0))
+    for i, x in enumerate((-.5, -.17, .17, .5)): m.box(rocks[i % 2], (x, .05, 5.35), (.3, .5, .55), .05, 1, rot=(0, x * .8, 0), taper=.15)
+    for s, x in (("L", 1), ("R", -1)):
+        m.bone = f"Eye{s}"; m.box(eyes, (.29 * x, -.68, 4.66), (.34, .1, .19), .04, 1, rot=(0, .38 * x, 0))
+    m.bone = "Mouth"; m.box(eyes, (0, -.66, 4.33), (.74, .06, .22), .03, 1)
+    for i in range(5): m.box(rocks[1], (-.32 + .16 * i, -.70, 4.36 + .07 * (-1) ** i), (.11, .08, .17), .01, 1, taper=.4 if i % 2 else 1)
+    m.bone = "MouthO"; m.ball(eyes, (0, -.66, 4.3), .22, (1, .3, 1), sub=2)
+    for s, x in (("L", 1.62), ("R", -1.62)):
+        m.bone = f"UpperArm{s}"; shell((x, 0, 3.42), (1.0, 1.0, 1.05), (2, 2, 2))
+        m.bone = f"LowerArm{s}"; shell((x, 0, 2.62), (1.15, 1.1, .75), (2, 2, 2))
+        m.bone = f"Hand{s}"; shell((x, 0, 2.1), (1.2, 1.15, .6), (2, 2, 1))
+    for s, x in (("L", .52), ("R", -.52)):
+        m.bone = f"UpperLeg{s}"; shell((x, 0, 1.55), (.98, 1, .95), (2, 2, 2))
+        m.bone = f"LowerLeg{s}"; shell((x, 0, .74), (1.0, 1.02, .8), (2, 2, 2))
+        m.bone = f"Foot{s}"; m.box(rocks[0], (x, -.1, .2), (1.08, 1.3, .4), .1, 2)
+    rigged(m, name, 30)
 
 def build(name, skin, hairstyle, haircol, top, sleeve, pants, shoes, style="tee", accent="#ffffff", girl=False, brow=None, extras=()):
     reset()
@@ -175,17 +224,7 @@ def build(name, skin, hairstyle, haircol, top, sleeve, pants, shoes, style="tee"
         m.box(shoes, (x, -.08, .27), (.97, 1.14, .36), .12, 3)
         m.box("#ffffff", (x, -.08, .075), (.99, 1.2, .15), .05, 2)
         for i in range(2): m.box("#ffffff", (x, -.50 + .17 * i, .44 + .03 * i), (.42, .06, .05), .02, 1)
-    body = m.finish("Body", sharp=50)
-    arm = bpy.data.armatures.new("Rig"); rig = bpy.data.objects.new("Rig", arm)
-    bpy.context.scene.collection.objects.link(rig); bpy.context.view_layer.objects.active = rig
-    bpy.ops.object.mode_set(mode="EDIT")
-    for n, (parent, p) in BONES.items():
-        b = arm.edit_bones.new(n); b.head, b.tail, b.roll = p, Vector(p) + Vector((0, 0, .3)), 0
-        if parent: b.parent = arm.edit_bones[parent]
-    bpy.ops.object.mode_set(mode="OBJECT")
-    body.parent = rig; body.modifiers.new("Armature", "ARMATURE").object = rig
-    export(GLB / f"cast/{name}.glb", export_skins=True)
-    print("CAST", name, sum(len(p.vertices) - 2 for p in body.data.polygons), "tris")
+    rigged(m, name)
 
 PEACH, TAN, BROWN, DARK = "#ffcf9f", "#eab07a", "#a8683e", "#6f4328"
 CAST = {
@@ -204,5 +243,11 @@ CAST = {
 }
 CAST["rich"] = CAST["milo"] | dict(extras=("freckles", "shades", "chain"))
 if __name__ == "__main__":
-    for n, k in CAST.items(): build(n, **k)
+    only = sys.argv[1:]                                 # npm run cast -- milo giant
+    for n, k in CAST.items():
+        if not only or n in only: build(n, **k)
+    LAVA = dict(core="Glow#ff7418", rocks=("#3b2c36", "#4b3640", "#2f232c"), eyes="Glow#ffd23a")
+    STONE = dict(core="#5d626c", rocks=("#9aa0ab", "#868c98", "#a9aeb8"), eyes="#4a4e58")
+    for n, k in (("giant", LAVA), ("statue", STONE)):
+        if not only or n in only: golem(n, **k)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "out/cast.blend"))

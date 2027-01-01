@@ -28,6 +28,12 @@ SPECIAL = {"Glass": ("#3f86c9", .08, 0), "Gold": ("#f2b21c", .25, .8), "Steel": 
 
 def material(key):
     """key is a name from SPECIAL or a hex colour."""
+    if key.startswith("Glow") and key not in _mats:          # "Glow#ff7a1a" shines by itself
+        m = _mats[key] = bpy.data.materials.new("Glow_" + key[5:])
+        if not m.node_tree: m.use_nodes = True
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        b.inputs["Base Color"].default_value = b.inputs["Emission Color"].default_value = m.diffuse_color = linear(key[4:])
+        b.inputs["Emission Strength"].default_value = 2.2
     if key not in _mats:
         hexcode, rough, metal = SPECIAL.get(key, (key, .5, 0))
         m = _mats[key] = bpy.data.materials.new(key.replace("#", "c_"))

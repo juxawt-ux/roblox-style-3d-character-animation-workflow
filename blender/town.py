@@ -360,6 +360,94 @@ for a in range(3): m.cyl("Gold", (0, -2.0, 5.2), .09, 2.1, "x", rot=(0, a * math
 for x in (-8, 8): window(m, x, 6.3, 2.4, 4.6, -1.05)
 done(m, "Bank")
 
+# ---------- the hammer story ----------
+m = Model(); IR, IR2 = "#3d4661", "#586386"              # an anvil as big as a car
+m.box("#8d8a94", (0, 0, .25), (13, 9, .5), .14, 2); m.box("#a7a4ae", (0, 0, .62), (11.6, 7.6, .3), .1, 2)
+m.prism(IR, [(-3.6, .7), (3.6, .7), (3.3, 1.35), (1.9, 1.8), (1.9, 2.3), (3.9, 2.75), (3.9, 3.9), (-3.9, 3.9), (-3.9, 2.75), (-1.9, 2.3), (-1.9, 1.8), (-3.3, 1.35)], 4.4, bevel=.16)
+m.box(IR2, (0, 0, 3.95), (7.9, 4.5, .28), .1, 2); m.cyl(IR, (5.35, 0, 3.35), 1.0, 3.2, "x", r2=.12, n=24, bevel=.05, rot=(0, -.06, 0)); m.box(IR2, (-4.5, 0, 3.55), (1.5, 2.6, .9), .1, 2)
+for x in (-2.9, 2.9):
+    for y in (-2.24, 2.24): m.cyl("Gold", (x, y, 3.35), .3, .14, "y", n=16, bevel=.04)
+m.prism("Gold", [(-.95, 3.35), (0, 3.75), (.95, 3.35), (0, 2.75)], .2, (0, -2.24, 0), bevel=.05); m.torus("Gold", (0, 0, 4.1), .62, .13, 28, 8)
+done(m, "Anvil")
+m = Model()
+for i, (w, h) in enumerate(((7, .9), (5.4, 1.8))): m.box(("#a7a4ae", "#b9b6c0")[i], (0, -.9 * i, h / 2), (w, 4.4 - 1.5 * i, h), .1, 2)
+done(m, "Step")
+WD, WD2 = "#8a5a34", "#6b4226"                           # hammers: origin at the grip, head up
+def grip(m, c=WD, top=1.9, r=.17, band="Gold"):
+    m.cyl(c, (0, 0, (top - .75) / 2), r, top + .75, n=14, bevel=.03); m.ball(band, (0, 0, -.82), r * 1.5, sub=2)
+    for z in (-.4, -.1, .2): m.torus(WD2, (0, 0, z), r, .05, 14, 6)
+def head(m, c, w, h, z, cap=None, rim="Gold", n=8):
+    m.cyl(c, (0, 0, z), h, w, "x", n=n, bevel=.08, rot=(math.pi / n, 0, 0))
+    for s in (-1, 1): m.cyl(cap or c, (s * w / 2, 0, z), h * 1.16, .34, "x", n=n, bevel=.07, rot=(math.pi / n, 0, 0))
+    m.cyl(rim, (0, 0, z), h * 1.1, .3, "x", n=n, bevel=.05, rot=(math.pi / n, 0, 0))
+m = Model(); grip(m, band="#8b91a0"); done(m, "Handle")
+m = Model(); grip(m, "#2b6fd6", band="#dff6ff"); m.ball("#1f8df0", (0, 0, 2.4), .78, (1.5, 1, 1), sub=3); m.ball("Glow#39c0ff", (0, 0, 2.4), .6, (1.9, 1.1, 1.1), sub=3)
+for s in (-1, 1):
+    m.torus("#dff6ff", (s * 1.12, 0, 2.4), .5, .13, 24, 8, rot=(0, math.pi / 2, 0)); m.ball("#2aa4ff", (s * 1.25, 0, 2.4), .46, sub=3)
+    for i in range(4): m.ball("#f4fdff", (s * (.9 + .16 * i), .1, 3.05 + .13 * (i % 2)), .24 - .03 * i, sub=2)
+done(m, "HamWater", sharp=70)
+m = Model(); grip(m, "#7a2c1c"); head(m, "#4a4250", 2.0, .58, 2.35, "Glow#ff7a1a")
+for i in range(9):
+    x = -1.0 + .25 * i; h = (.8, 1.3, 1.0, 1.7, 2.0, 1.6, 1.1, 1.3, .7)[i]; m.cyl(("Glow#ff6a10", "Glow#ffc02e")[i % 2], (x, (.18, -.18)[i % 2], 2.8 + h / 2), .3, h, r2=.01, n=7, rot=(0, .12 * (i - 4) / 2, 0))
+done(m, "HamFire")
+m = Model(); rnd = random.Random(2); grip(m, "#2f232c", band="Glow#ff7418"); m.box("Glow#ff7418", (0, 0, 2.4), (2.3, 1.15, 1.15), .1, 1)
+for i in range(4):
+    for j in range(2):
+        for k in range(2): m.box(rnd.choice(("#3b2c36", "#4b3640", "#2f232c")), (-.93 + .62 * i, -.33 + .66 * j, 2.07 + .66 * k), (.55, .6, .6), .08, 1, rot=[rnd.uniform(-.1, .1) for _ in range(3)])
+for i in range(5): m.cyl("Glow#ff7a1a", (-.9 + .45 * i, -.6, 1.85 - .1 * (i % 3)), .1, .5 + .2 * (i % 2), r2=.03, n=8)
+done(m, "HamLava")
+m = Model(); m.cyl("#ffd02e", (0, 0, .6), .2, 2.6, n=16, bevel=.06); m.ball("#ff4f8b", (0, 0, -.75), .32, sub=3)     # squeaky toy
+for i in range(7): m.cyl(("#ff4b3e", "#ffd02e")[i % 2], (-.72 + .24 * i, 0, 2.3), (.72, .6)[i % 2], .24, "x", n=24, bevel=.08)
+for s in (-1, 1): m.cyl("#ff4b3e", (s * 1.05, 0, 2.3), .85, .4, "x", n=28, bevel=.14, seg=3)
+for x in (-.25, .25): m.ball("#1d1a22", (x, -.72, 2.42), .1, sub=2)
+done(m, "HamToy", sharp=60)
+m = Model(); m.cyl("#b98250", (0, 0, .15), .1, 1.1, n=10, bevel=.02); m.cyl("#cf9a62", (0, 0, .78), .24, .74, "x", n=12, bevel=.04)
+for s in (-1, 1): m.cyl("#a8703f", (s * .37, 0, .78), .255, .08, "x", n=12, bevel=.02)
+m.box("#8a5a34", (.12, -.235, .8), (.2, .02, .03), 0, rot=(0, .6, 0)); done(m, "HamWood")
+m = Model(); grip(m, "#fff6dc", 2.2, .2); m.ball("Glow#7be8ff", (0, 0, -1.0), .26, sub=1)
+for z in (-.55, .5, 1.5): m.torus("Gold", (0, 0, z), .24, .08, 18, 8)
+head(m, "Gold", 2.7, .82, 2.95, "#ffe07a", "#fff6dc")
+for s in (-1, 1):
+    m.cyl("Glow#ffd23a", (s * 1.56, 0, 2.95), .55, .1, "x", n=8, rot=(math.pi / 8, 0, 0))
+    for k in range(3): m.prism("#fff6dc", [(0, 0), (.95 - .2 * k, .75 - .1 * k), (.25, .2)], .14, (s * .2, .1, 3.6 - .28 * k), rot=(0, 0, 0 if s > 0 else math.pi), bevel=.03)
+for y in (-.86, .86): m.ball("Glow#7be8ff", (0, y, 2.95), .36, (1, .5, 1), sub=1)
+for i in range(5): m.cyl("Gold", (-.5 + .25 * i, 0, 3.95 + (.0, .18, .4, .18, 0)[i]), .13, .6, r2=.02, n=6)
+done(m, "HamGold")
+def bighand(name, curl):                                 # a blacksmith's glove the size of a house
+    m = Model(); G, G2, GL = "#4a3566", "#5f4682", "Glow#b45cff"
+    m.cyl(G2, (0, 0, 2.2), 1.9, 5, n=20, bevel=.2); m.torus("Gold", (0, 0, 4.4), 2.05, .3, 32, 10); m.torus(GL, (0, 0, 3.7), 1.95, .12, 32, 8)
+    m.box(G, (0, 0, 6.6), (4.4, 1.9, 3.9), .5, 4); m.cyl("Gold", (0, .96, 6.7), 1.1, .3, "y", n=28, bevel=.08); m.cyl(GL, (0, 1.06, 6.7), .7, .3, "y", n=6)
+    for i in range(4):
+        x, L = -1.65 + 1.1 * i, (1.35, 1.6, 1.5, 1.2)[i]; p, a = Vector((x, 0, 8.4)), curl * .25 + .06 * i
+        for k in range(3):
+            d = Vector((0, -math.sin(a), math.cos(a))); c = p + d * L * .5
+            m.box((G2, G, G2)[k], c, (.98, 1.05 - .1 * k, L + .25), .26, 3, rot=(a, 0, 0)); p += d * L; a += curl
+            if k < 2: m.box("Gold", p - d * .05, (1.06, 1.1 - .1 * k, .2), .06, 1, rot=(a - curl / 2, 0, 0))
+    for k, (x, z, a) in enumerate(((2.5, 6.2, .85), (3.35, 7.35, .35))): m.box((G2, G)[k], (x - .5 * curl * k, -.9 * curl * (k + .4) * .7, z), (1.1, 1.1, 1.9), .28, 3, rot=(.5 * curl, a, 0))
+    done(m, name)
+bighand("HandOpen", .22); bighand("HandGrab", .95)
+m = Model(); rnd = random.Random(6); rings = 9; seg = 26     # the volcano behind the town
+def vp(i, j):
+    a = math.tau * j / seg; k = i / rings; r = 120 * (1 - k) ** 1.35 + 21
+    rr = random.Random(i * 97 + j % seg); return Vector((math.cos(a) * r * (1 + rr.uniform(-.09, .09)), math.sin(a) * r * (1 + rr.uniform(-.09, .09)), 150 * k + rr.uniform(-4, 4) * (0 < i < rings)))
+for band in range(3):
+    bm = bmesh.new()
+    for i in range(rings):
+        if min(2, i // 3) != band: continue
+        for j in range(seg):
+            q = [bm.verts.new(vp(*v)) for v in ((i, j), (i, (j + 1) % seg), (i + 1, (j + 1) % seg), (i + 1, j))]
+            bm.faces.new(q[:3]); bm.faces.new((q[0], q[2], q[3]))
+    m._take(bm, ("#57486a", "#4b3c58", "#3d2f45")[band])
+m.cyl("Glow#ff7419", (0, 0, 144), 20, 3, n=26)
+for a0, L in ((-1.75, 7), (-1.2, 5), (-2.25, 4), (-.5, 5), (-2.8, 6)):          # streams running down
+    pts = []
+    for i in range(rings, rings - L, -1):
+        for f in (0, .5):
+            k = (i - f) / rings; r = 120 * (1 - k) ** 1.35 + 22.5; a = a0 + .07 * math.sin(i * 2.1 + f * 3 + a0); pts.append(Vector((math.cos(a) * r, math.sin(a) * r, 150 * k)))
+    for p, q in zip(pts, pts[1:]):
+        d = q - p; e = d.to_track_quat("Z", "Y").to_euler(); m.cyl("Glow#ff7419", (p + q) / 2, 4.6, d.length * 1.15, n=8, rot=e)
+done(m, "Volcano", sharp=15)
+
 (ROOT / "out").mkdir(exist_ok=True)
 tot = 0
 for i, (n, o) in enumerate(out.items()):
