@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Film renderer</title>
+<style>body{margin:0;background:#222}canvas{height:100vh}</style></head><body>
+<canvas id="gl" hidden></canvas><canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<script type="module">
+// Open as film/?shot=gravity&w=540&t=2.5 to preview one frame. tools/film.mjs renders the video.
+import { Film } from './film.js';
+const q = new URLSearchParams(location.search), w = +(q.get('w') ?? 540), h = Math.round(w * 16 / 9);
+const mod = await import(`./${(q.get('shot') ?? 'gravity').replace(/\W/g, '')}.js`);
+const gl = document.getElementById('gl'), out = document.getElementById('out'), ctx = out.getContext('2d');
+gl.width = out.width = w; gl.height = out.height = h;
+const film = new Film(gl, w, h, mod.look), shot = await mod.createShot(w / h, film.renderer);
+window.frame = (t, samples = 24) => {
+  film.render(shot, t, samples); ctx.drawImage(gl, 0, 0);
+  return out.toDataURL('image/png');
+};
+window.info = { duration: mod.DURATION, film };
+if (q.has('t')) window.frame(+q.get('t'));
+</script></body></html>

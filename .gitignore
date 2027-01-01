@@ -1,0 +1,15 @@
+# installed packages
+node_modules/
+.venv/
+__pycache__/
+# recreated by setup.sh
+web/vendor/
+web/models/
+# renders and mixed audio
+out/
+public/
+# never commit secrets
+.env*
+*.pem
+*.key
+.DS_Store

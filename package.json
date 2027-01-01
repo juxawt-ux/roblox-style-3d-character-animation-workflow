@@ -1,0 +1,28 @@
+{
+  "name": "roblox-anim",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "model": ".venv/bin/python blender/character.py",
+    "serve": "node tools/serve.mjs",
+    "render": "node tools/render.mjs",
+    "cast": ".venv/bin/python blender/cast.py",
+    "town": ".venv/bin/python blender/town.py",
+    "film": "node tools/film.mjs",
+    "voice": "node tools/voice.mjs",
+    "make": "node tools/make.mjs",
+    "studio": "remotion studio remotion/index.jsx",
+    "export": "node tools/export-glb.mjs"
+  },
+  "dependencies": {
+    "@fontsource/poppins": "^6.0.0",
+    "@remotion/bundler": "^4.0.553",
+    "@remotion/cli": "^4.0.553",
+    "@remotion/renderer": "^4.0.553",
+    "opentype.js": "^1.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.553",
+    "three": "0.187.0"
+  }
+}

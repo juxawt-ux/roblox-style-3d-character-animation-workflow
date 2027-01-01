@@ -1,1 +1,18 @@
 # roblox-style-3d-character-animation-workflow
+
+
+| Step | Tool | Files | Command |
+|---|---|---|---|
+| 1. Model characters and town | Blender 5.3 | `blender/cast.py`, `blender/town.py` | `npm run cast`, `npm run town` |
+| 2. Animate, light, 3D words and signs | Three.js | `web/animations.js` (moves), `web/film/<shot>.js` (shot), `web/film/signs.js` | `npm run film -- gravity` |
+| 3a. Voice | ElevenLabs, then FFmpeg | `audio/raw/<shot>.mp3` and `.words.json` | `npm run voice -- gravity --pitch 1.3 --speed 1.2` |
+| 3b. Effects and music | plain JavaScript | `audio/synth.mjs`, `audio/<shot>.mjs` | runs inside `make` |
+| 4. Captions, mix, final video | Remotion | `remotion/` | `npm run make -- gravity`, saves `out/gravity.mp4` |
+
+- Everything is timed from `web/film/<shot>.words.json`, written by the voice step. Change the voice and the
+  camera, sign flip, music drop and captions move with it. Re-render with `npm run film -- gravity --fresh`.
+- Quick look at a few moments: `tools/stills.sh gravity 0,1.5,3`
+- Edit captions live: `npm run studio`
+- Move viewer for single characters: `npm run serve`
+- Install on a new machine: `./setup.sh`
+- Not finished yet: the "Huss" short. Script is in `scripts/huss.md`; its characters, props and moves are modelled, the voice and shots are still to come.
