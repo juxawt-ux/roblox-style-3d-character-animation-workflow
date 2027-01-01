@@ -87,7 +87,12 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
     fragmentShader: 'uniform vec3 color; uniform float a; varying vec3 n, v; varying float h; void main(){ float k = pow(abs(dot(normalize(n), normalize(v))), 2.2); gl_FragColor = vec4(color * k * a * pow(1. - h, 1.6), 1.); }' }); m.color = m.uniforms.color.value; return m; });
   let ringN = 0, beamN = 0, propN = {};
   const props = {}, lights = [0, 1].map(() => { const l = new THREE.PointLight(0xffffff, 0, 0, 1.6); scene.add(l); return l; });
+  const spoken = {};
   const T = {
+    // a 3D word in the world that springs up facing the camera: key, text, position, letter size, colour, seconds since it appeared
+    word: (key, str, x, y, z, size, color, t, rise = 1.2) => {
+      const g = spoken[key] ??= (() => { const w = popWord(str, size, [color], { rimColor: '#15131f', gap: .02, arch: .04, fan: .02, glow: .7 }); scene.add(w); return w; })();
+      if (t < 0) return; g.visible = true; g.userData.set(t); g.position.set(x, y + rise * (1 - Math.exp(-3 * t)), z); g.quaternion.copy(camera.quaternion); },
     glow: (x, y, z, s, color = '#ffffff', gain = 2, rot) => put(pools.glow, x, y, z, s, color, gain, rot),
     puff: (x, y, z, s, color = '#ffffff') => put(pools.puff, x, y, z, s, color, 1),
     chunk: (x, y, z, s, color, rot, gain = 1) => put(pools.chunk, x, y, z, s, color, gain, rot),
@@ -131,6 +136,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
       const u = Math.min(cur.len, Math.max(0, t - cur.at)), k = u / cur.len; now = { u, k };
       for (const hs of Object.values(props)) for (const h of hs) h.s = 0;
       propN = {}; ringN = beamN = 0; for (const o of [...rings, ...beams]) o.visible = false; for (const p of Object.values(pools)) p.n = 0; for (const l of lights) l.intensity = 0;
+      for (const g of Object.values(spoken)) g.visible = false;
       // camera first: titles and rings face it
       const keys = cur.cam; let i = keys.findIndex(c => c[0] > k); i = i < 0 ? keys.length - 1 : Math.max(1, i);
       const a = keys[i - 1], b = keys[i] ?? a, e = b[4] === 'lin' ? Math.min(1, Math.max(0, (k - a[0]) / (b[0] - a[0]))) : smooth(k, a[0], b[0]), mix = n => [0, 1, 2].map(j => a[n][j] + (b[n][j] - a[n][j]) * e);
