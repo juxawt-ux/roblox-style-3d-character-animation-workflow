@@ -52,7 +52,9 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
       act.time = ONCE.has(name) ? Math.min(Math.max(t, 0), clip.duration - .001) : (((t + off * clip.duration) % clip.duration) + clip.duration) % clip.duration;
       act.setEffectiveWeight(weight);
     }
-    a.mixer.update(0); a.group.updateMatrixWorld(true);
+    const eyes = a.eyes ??= ['EyeL', 'EyeR'].map(n => a.model.getObjectByName(n)); if (a.slept) eyes.forEach(e => e.scale.setScalar(1));
+    a.mixer.update(0); if ((a.slept = !!p.asleep)) eyes.forEach(e => e.scale.set(1.15, .14, 1));
+    a.group.updateMatrixWorld(true);
     for (const h of [p.hold ?? []].flat()) {
       const o = a.held[h.name] ??= hammer(h.name), c = { s: 1, show: true, ...h, ...h.move?.(u) };
       o.visible = c.show; if (!c.show) continue;
@@ -121,7 +123,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
   const api = {
     scene, camera, T, props,
     prop(name, n = 1) { props[name] = Array.from({ length: n }, () => town.place(name, 0, 0, { live: true, s: 0 })); },
-    shots(list) { shots = list.sort((a, b) => a.at - b.at); shots.forEach((s, i) => { s.len = (shots[i + 1]?.at ?? duration) - s.at; s.people ??= []; if (s.rank) title(s.rank); }); },
+    shots(list) { shots = list.sort((a, b) => a.at - b.at); shots.forEach((s, i) => { s.len = (shots[i + 1]?.at ?? duration) - s.at; s.people ??= []; s.ranks = [s.rank ?? []].flat(); s.ranks.forEach(title); }); },
     focus: () => ({ centre, size }),
     mood: () => ({ ...(cur.night ? NIGHT : {}), ...cur.look }),
     cull(t) {
@@ -130,7 +132,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
       cur.actors = cur.people.map(p => { const k = kinds[p.who]; return k.pool[k.used] ?? (k.pool[k.used] = newActor(p.who)), k.pool[k.used++]; });
       for (const g of Object.values(titles)) g.visible = false;
       if (api.sign) api.sign.visible = !cur.rank;
-      town.setNight(cur.night ?? 0, cur.ember ?? 0);
+      town.setNight(cur.night ?? 0, cur.ember ?? 0); api.onCull?.(cur);
     },
     update(t) {
       const u = Math.min(cur.len, Math.max(0, t - cur.at)), k = u / cur.len; now = { u, k };
@@ -147,8 +149,8 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
       cur.people.forEach((p, j) => pose(cur.actors[j], p, u));
       cur.fx?.(u, T);
       for (const p of Object.values(pools)) { p.m.count = p.n; p.m.instanceMatrix.needsUpdate = true; p.m.instanceColor.needsUpdate = true; }
-      if (cur.rank) { const g = title(cur.rank), q = u - (cur.rank.t ?? .1), D = 3, H = Math.tan(camera.fov * Math.PI / 360) * D; g.visible = q > 0; g.userData.set(q);
-        g.quaternion.copy(camera.quaternion); g.scale.setScalar(H / 2.9 * Math.min(1, cur.rank.fit ?? 1)); g.position.set(0, H * (cur.rank.y ?? .66), -D).applyMatrix4(camera.matrixWorld); g.rotateZ(-.03); g.rotateX(.1); }
+      for (const rk of cur.ranks) { const g = title(rk), q = u - (rk.t ?? .1); if (u >= (rk.until ?? 1e9)) continue; const D = 3, H = Math.tan(camera.fov * Math.PI / 360) * D; g.visible = q > 0; g.userData.set(q);
+        g.quaternion.copy(camera.quaternion); g.scale.setScalar(H / 2.9 * Math.min(1, rk.fit ?? 1)); g.position.set(0, H * (rk.y ?? .66), -D).applyMatrix4(camera.matrixWorld); g.rotateZ(-.03); g.rotateX(.1); }
       town.balloons.forEach((b, j) => { b.ry = .15 * t + j; }); town.sky.material.uniforms.t.value = t; town.sync();
       size = cur.size ?? 40; W.copy(look).sub(camera.position).setY(0).normalize(); centre.copy(camera.position).setY(0).addScaledVector(W, size * (cur.ahead ?? .8));
     },

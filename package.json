@@ -8,6 +8,7 @@
     "render": "node tools/render.mjs",
     "cast": ".venv/bin/python blender/cast.py",
     "town": ".venv/bin/python blender/town.py",
+    "dungeon": ".venv/bin/python blender/dungeon.py",
     "film": "node tools/film.mjs",
     "voice": "node tools/voice.mjs",
     "make": "node tools/make.mjs",

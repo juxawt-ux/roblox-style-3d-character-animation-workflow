@@ -10,7 +10,7 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++){ s += a * vn(p); p = p * 2.03 + 17.; a *= .5; } return s; }`;
 // paint detail onto a flat ground material from its world position
-function ground(color, body, roughness = .85) {
+export function ground(color, body, roughness = .85) {
   const m = new THREE.MeshStandardMaterial({ color, roughness });
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wp;')
@@ -29,13 +29,14 @@ const GROUND = {
   white: ground(0xffffff, 'c *= .93 + .1 * vn(p * 3.);'), yellow: ground(0xffc61a, 'c *= .93 + .1 * vn(p * 3.);'),
 };
 
-export async function createTown() {
+export async function createTown({ packs = [] } = {}) {
   const scene = new THREE.Scene(), r = rng(7), kit = {}, lists = {};
   const gltf = await new GLTFLoader().loadAsync('../models/town.glb');
   for (const o of gltf.scene.children) {
     kit[o.name] = []; o.updateMatrixWorld();
     o.traverse(m => { if (m.isMesh) kit[o.name].push(m); });
   }
+  for (const p of packs) for (const o of (await new GLTFLoader().loadAsync(`../models/${p}.glb`)).scene.children) { kit[o.name] = []; o.updateMatrixWorld(); o.traverse(m => { if (m.isMesh) kit[o.name].push(m); }); }
   // place(name, x, z, {ry, s, y, tint}) queues a copy and returns a handle that can be moved later
   const place = (name, x, z, { ry = 0, s = 1, y = 0, tint, live = false } = {}) => {
     const h = { name, x, y, z, ry, rx: 0, rz: 0, s, tint, live };
@@ -111,9 +112,9 @@ export async function createTown() {
 
   // ---- sky: blue gradient with soft drifting cloud wisps ----
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, night: { value: 0 }, ember: { value: 0 } },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { moon: { value: 1 }, t: { value: 0 }, night: { value: 0 }, ember: { value: 0 } },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float t, night, ember; varying vec3 d; ${NOISE}
+    fragmentShader: `uniform float t, night, ember, moon; varying vec3 d; ${NOISE}
       void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
         vec3 c = mix(vec3(.50, .80, .98), vec3(.055, .33, .86), pow(smoothstep(0., .62, y), .62));
         vec2 p = n.xz / (y + .22) * 1.5 + vec2(t * .004, 0.);
@@ -123,7 +124,7 @@ export async function createTown() {
           vec3 k = mix(vec3(.075, .10, .30), vec3(.012, .018, .085), smoothstep(0., .6, y));
           vec2 g = vec2(atan(n.x, -n.z) * 60., n.y * 70.), ce = floor(g); float s = h21(ce); vec2 o = fract(g) - .5 - .6 * (vec2(h21(ce + 3.), h21(ce + 7.)) - .5);
           k += step(.86, s) * smoothstep(.11, .03, length(o)) * vec3(.9, .95, 1.2) * (.5 + .8 * h21(ce + 1.)) * smoothstep(.02, .2, y);
-          float m = distance(n, normalize(vec3(.34, .50, -.8))); k += smoothstep(.066, .058, m) * vec3(1.9, 1.8, 1.35) + .22 * exp(-m * 9.) * vec3(.5, .6, 1.);
+          float m = distance(n, normalize(vec3(.34, .50, -.8))); k += moon * (smoothstep(.066, .058, m) * vec3(1.9, 1.8, 1.35) + .22 * exp(-m * 9.) * vec3(.5, .6, 1.));
           k = mix(k, vec3(.10, .12, .32), f * .5); k += ember * vec3(.9, .20, .05) * exp(-abs(n.x + .2) * 3.5) * smoothstep(.75, 0., y);
           c = mix(c, k, night); }
         gl_FragColor = vec4(c, 1.); }` }));
@@ -131,6 +132,7 @@ export async function createTown() {
   scene.fog = new THREE.Fog(new THREE.Color().setRGB(.50, .80, .98), 230, 1700);
 
   // ---- turn the queued copies into instanced meshes ----
+  const ground0 = scene.children.filter(o => o !== sky), statics = [...ground0];      // everything that makes up the town
   const live = [], NO_SHADOW = /Volcano|Tower\d|Mountains|Cloud|Balloon/;
   const c = new THREE.Color();
   const build = (key, hs) => {
@@ -142,17 +144,17 @@ export async function createTown() {
       const im = new THREE.InstancedMesh(src.geometry, mat, hs.length);
       hs.forEach((h, i) => { im.setMatrixAt(i, matrix(h)); if (mat.name === 'Tint') im.setColorAt(i, c.set(h.tint ?? '#ffffff')); });
       im.castShadow = im.receiveShadow = !NO_SHADOW.test(name); im.frustumCulled = !key.endsWith('*');
-      scene.add(im); return im;
+      im.name = name; scene.add(im); return im;
     });
   };
   return {
-    scene, place, balloons, sky, kit,
+    scene, place, balloons, sky, kit, statics,
     finish() {
       for (const [key, hs] of Object.entries(lists)) {
         if (key.endsWith('*')) { live.push([hs, build(key, hs)]); continue; }
         const blocks = {};                               // split by city block so unseen blocks are skipped
         for (const h of hs) (blocks[`${Math.floor(h.z / 64)},${Math.sign(Math.round(h.x / 50))}`] ??= []).push(h);
-        for (const b of Object.values(blocks)) build(key, b);
+        for (const b of Object.values(blocks)) statics.push(...build(key, b));
       }
     },
     // 0 day, 1 night: sky, haze, windows and lamps

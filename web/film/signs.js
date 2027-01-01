@@ -38,6 +38,7 @@ export function flipCard(w, h, a, b) {
 // a word whose letters spring up one after another; set(t) is seconds since it started
 export function popWord(str, size, colors, { gap = .05, arch = .12, fan = .05, rimColor = '#ffffff', glow = .38 } = {}) {
   const g = new THREE.Group(), letters = [...str].map((c, i) => {
+    if (c === ' ') { const l = new THREE.Group(); l.userData.w = size * .3; g.add(l); return l; }
     const rim = text(c, size, rimColor, { depth: size * .2, glow: .3 }), ink = text(c, size, colors[i % colors.length], { depth: size * .34, glow }), l = new THREE.Group();
     rim.scale.set(1.16, 1.13, 1); rim.position.z = -size * .06; l.add(rim, ink); l.userData.w = ink.userData.width; g.add(l); return l;
   });

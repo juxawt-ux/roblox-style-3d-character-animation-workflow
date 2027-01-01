@@ -21,6 +21,9 @@ for s, x in (("L", 1), ("R", -1)):
 
 def face(m, skin, girl, brow, blush="#f58f84"):
     Y = -.625
+    if girl == "shade":                                 # only two burning eyes and a jagged grin
+        for s, x in (("L", 1), ("R", -1)): m.bone = f"Eye{s}"; m.box("Glow#d58bff", (.28 * x, Y, 4.7), (.32, .06, .17), .03, 1, rot=(0, -.38 * x, 0))
+        m.bone = "Head"; m.prism("Glow#b45cff", [(-.36, .07), (-.24, -.02), (-.18, .05), (-.08, -.05), (0, .03), (.08, -.05), (.18, .05), (.24, -.02), (.36, .07), (.22, -.14), (0, -.19), (-.22, -.14)], .05, (0, Y, 4.34), bevel=0); return
     for s, x in (("L", 1), ("R", -1)):
         m.bone = f"Eye{s}"
         m.ball("#1d1a22", (.27 * x, Y, 4.68), .2, (.58, .17, 1), sub=3)
@@ -131,12 +134,18 @@ def extras_on(m, extras, hair):
             m.bone = "Spine"
             for x in (-1, 1): m.box("#e2392f", (.2 * x, -.56, 3.84), (.32, .14, .28), .05, 2, rot=(0, .25 * x, 0))
             m.ball("#b8271f", (0, -.6, 3.84), .09, sub=2)
+        elif e == "headband":
+            m.box("#e2392f", (0, -.02, 4.98), (1.36, 1.36, .2), .05, 2); m.box("Gold", (0, -.72, 4.98), (.34, .06, .22), .04, 2)
+            for k in (-1, 1): m.box("#e2392f", (.16 * k, .95, 4.72), (.2, .1, .85), .04, 2, rot=(.5, .22 * k, 0))
+        elif e == "cape":
+            m.bone = "Spine"; m.box("#e2392f", (0, .66, 2.75), (2.1, .12, 2.7), .06, 2, rot=(.1, 0, 0)); m.box("#e2392f", (0, .42, 4.0), (2.2, .5, .3), .1, 2)
+            for x in (-1, 1): m.cyl("Gold", (.82 * x, -.52, 3.86), .17, .1, "y", n=12, bevel=.03)
         elif e == "checks":
             m.bone = "Spine"
             for i in range(10):
                 m.box("#1f2330", (-.9 + .2 * i, -.515, 3.08 + .2 * (i % 2)), (.2, .04, .2), 0)
 
-def golem(name, core, rocks, eyes):
+def golem(name, core, rocks, eyes, king=False):
     """A rock giant on the same skeleton: a core that shows through the cracks."""
     reset(); m = Model(); rnd = random.Random(8)
     def shell(c, s, n, gap=.07, skip=None):
@@ -157,11 +166,18 @@ def golem(name, core, rocks, eyes):
     m.box(rocks[2], (0, -.6, 4.5), (1.12, .12, .82), .05, 1)
     m.box(rocks[1], (0, -.62, 4.9), (1.3, .25, .26), .08, 2, rot=(.15, 0, 0))
     for i, x in enumerate((-.5, -.17, .17, .5)): m.box(rocks[i % 2], (x, .05, 5.35), (.3, .5, .55), .05, 1, rot=(0, x * .8, 0), taper=.15)
+    if king:                                            # gold crown, icicle beard and shoulder spikes
+        m.box("Gold", (0, 0, 5.3), (1.5, 1.4, .3), .06, 2)
+        for i in range(8): a = i * math.tau / 8; m.cyl("Gold", (.66 * math.cos(a), .62 * math.sin(a), 5.65), .17, .62, r2=.02, n=6); m.ball("Glow#39c0ff", (.76 * math.cos(a), .72 * math.sin(a), 5.3), .1, sub=1)
+        for i in range(6): m.cyl("#f4fbff", (-.45 + .18 * i, -.66, 3.95 - .1 * (2.5 - abs(i - 2.5))), .12, .6 + .12 * (2.5 - abs(i - 2.5)), r2=.01, n=6, rot=(math.pi, 0, 0))
+        m.bone = "Spine"
+        for x in (-1, 1):
+            for k in range(3): m.cyl("#dff4ff", ((1.0 + .3 * k) * x, .05, 4.6 - .12 * k), .2, 1.0, r2=.01, n=6, rot=(0, (.25 + .3 * k) * x, 0))
     for s, x in (("L", 1), ("R", -1)):
         m.bone = f"Eye{s}"; m.box(eyes, (.29 * x, -.68, 4.66), (.34, .1, .19), .04, 1, rot=(0, .38 * x, 0))
-    m.bone = "Mouth"; m.box(eyes, (0, -.66, 4.33), (.74, .06, .22), .03, 1)
+    m.bone = "Mouth"; m.box(core if king else eyes, (0, -.66, 4.33), (.74, .06, .22), .03, 1)
     for i in range(5): m.box(rocks[1], (-.32 + .16 * i, -.70, 4.36 + .07 * (-1) ** i), (.11, .08, .17), .01, 1, taper=.4 if i % 2 else 1)
-    m.bone = "MouthO"; m.ball(eyes, (0, -.66, 4.3), .22, (1, .3, 1), sub=2)
+    m.bone = "MouthO"; m.ball("#123a66" if king else eyes, (0, -.66, 4.3), .22, (1, .3, 1), sub=2)
     for s, x in (("L", 1.62), ("R", -1.62)):
         m.bone = f"UpperArm{s}"; shell((x, 0, 3.42), (1.0, 1.0, 1.05), (2, 2, 2))
         m.bone = f"LowerArm{s}"; shell((x, 0, 2.62), (1.15, 1.1, .75), (2, 2, 2))
@@ -241,13 +257,16 @@ CAST = {
     "mayor": dict(skin=TAN, hairstyle="tophat", haircol="#23263a", top="#23263a", sleeve="#23263a", pants="#23263a", shoes="#1a1a22", style="plain", brow="#e9e9ee", extras=("moustache", "sash", "bow")),
     "cab":   dict(skin=BROWN, hairstyle="cap", haircol="#1f2330", top="#ffc81f", sleeve=BROWN, pants="#3b4560", shoes="#ffffff", style="plain", accent="#1f2330", brow="#2a1a16", extras=("moustache", "checks")),
 }
+CAST["hero"] = CAST["milo"] | dict(extras=("freckles", "headband", "cape"))
+CAST["shade"] = dict(skin="#1a1428", hairstyle="spiky", haircol="#120d1e", top="#1d1630", sleeve="#1d1630", pants="#141022", shoes="#120d1e", style="plain", brow="#0c0914", girl="shade")
 CAST["rich"] = CAST["milo"] | dict(extras=("freckles", "shades", "chain"))
 if __name__ == "__main__":
     only = sys.argv[1:]                                 # npm run cast -- milo giant
     for n, k in CAST.items():
         if not only or n in only: build(n, **k)
     LAVA = dict(core="Glow#ff7418", rocks=("#3b2c36", "#4b3640", "#2f232c"), eyes="Glow#ffd23a")
+    FROST = dict(core="Glow#4fd0ff", rocks=("#bfe6fb", "#98cff0", "#e2f5ff"), eyes="Glow#ff3347", king=True)
     STONE = dict(core="#5d626c", rocks=("#9aa0ab", "#868c98", "#a9aeb8"), eyes="#4a4e58")
-    for n, k in (("giant", LAVA), ("statue", STONE)):
+    for n, k in (("giant", LAVA), ("statue", STONE), ("frost", FROST)):
         if not only or n in only: golem(n, **k)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "out/cast.blend"))
