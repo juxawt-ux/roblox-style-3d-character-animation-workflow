@@ -78,12 +78,12 @@ export async function createShot(aspect, renderer) {
       people: [{ who: 'grant', x: -1.9, z: -14.6, y: 0, clip: [[0, 'Panic', 1]] }, ...row('Reach', [['max', 4.6, -12.5, 2.7], ['ruby', -7.6, -11, -2.6], ['cab', 8.2, -14.4, 2.3]])],
       fx: (u, T) => { T.use('Bank', { z: -27 }); T.word('zero', '$0', 2.0, 7.6, -18, 1.9, RED, u - .75, 0); T.each(5, (i, r) => { const q = u * 2 + i; T.puff(Math.sin(q) * 2.5 + 1, 6.4 + .7 * Math.sin(q * 2.3), -17.8 + Math.cos(q), .13, '#4b5160'); }); } },
     // the rule flips
-    { at: at('so', 2), size: 60, ahead: .6, shake: u => { const q = u - (COSTS - at('so', 2)) - .16; return q > 0 ? .9 * Math.exp(-6 * q) : 0; }, cam: [[0, [-9, 24, -26], [0, 33, -68], 52], [.7, [-3, 25, -24], [0, 33.4, -68], 50], [1, [0, 26, -26], [0, 33, -68], 50]],
-      fx: (u, T) => { const q = u - (COSTS - at('so', 2)) - .16; if (q > 0) { T.ring(0, 31, -64, 26 * (1 - Math.exp(-4 * q)), '#ff6a5a', 1 - 1.6 * q); burst(T, q, 50, [0, 30, -62], 26, { s: 1.2 }); } } },
+    { at: at('so', 2), size: 60, ahead: .6, shake: u => { const q = u - (COSTS - at('so', 2)) - .16; return q > 0 ? .9 * Math.exp(-6 * q) : 0; }, cam: [[0, [-15, 17, 6], [0, 32, -68], 54], [.7, [-3, 25, -24], [0, 33.4, -68], 50], [1, [0, 26, -26], [0, 33, -68], 50]],
+      fx: (u, T) => { const q = u - (COSTS - at('so', 2)) - .16; if (q > 0) { T.ring(0, 31, -64, 26 * (1 - Math.exp(-4 * q)), '#ff6a5a', 1 - 1.6 * q); burst(T, q, 50, [0, 23, -62], 26, { s: 1.2 }); } } },
     { at: at('and', 3), size: 44, ahead: .5, shake: () => .06, cam: [[0, [-5, 3.4, 19], [0, 6, 0], 56], [1, [4.5, 3.6, 18], [0, 6.6, 0], 54]],
       people: crowd([[0, 'Huss', 1.9]], 2), fx: (u, T) => { FACE(.4, 4.8, 3.2); plus(T, u, 10, [0, 6.9, 2], .24, '-$1', RED, .85, 2.9); rain(T, u, 130, { up: -1, z: 0, l: 18, w: 22, h: 24, v: 13 }); } },
-    { at: at('ten'), size: 52, ahead: .5, cam: [[0, [6, 3.4, 23], [0, 4.0, 2], 52], [1, [-4, 3.0, 21], [0, 4.2, 2], 50]], look: { saturation: .72, exposure: .78 },
-      people: [...crowd('Sad', 2), ...row('Sad', [['mayor', -1.5, 8.4, .1], ['gus', 11, 6.6, -.3]])], fx: (u, T) => { T.use('Bill', { x: -10 + 7 * u, y: 1.2 + .8 * Math.abs(Math.sin(u * 4)), z: 12, rx: u * 3, ry: u * 2, rz: u * 4, s: 1 }); T.each(14, (i, r) => T.puff(-14 + (r(1) * 28 + 5 * u) % 28, .1 + .2 * r(2), 9 + 3 * r(3), .1 + .12 * r(4), '#cfc3b0')); } },
+    { at: at('ten'), size: 52, ahead: .5, cam: [[0, [3, 3.4, 23], [-.6, 4.0, 2], 52], [1, [-4, 3.0, 21], [0, 4.2, 2], 50]], look: { saturation: .72, exposure: .78 },
+      people: [...crowd('Sad', 2), ...row('Sad', [['mayor', -1.5, 8.4, .1], ['gus', 11, 6.6, -.3]])], fx: (u, T) => { T.use('Bill', { x: -10 + 7 * u, y: 1.2 + .8 * Math.abs(Math.sin(u * 4)), z: 12, rx: u * 3, ry: u * 2, rz: u * 4, s: 1 }); } },
     // rich
     { at: at('except'), size: 30, ahead: .45, cam: [[0, [1.8, 3.2, 27.4], [0, 4.0, 17], 46], [1, [1.0, 3.2, 25], [0, 4.5, 17], 42]], people: [{ who: 'milo', z: 17, clip: 'Proud' }, ...crowd('Sad', 1)], fx: () => {} },
     { at: at('so', 3), size: 46, ahead: .5, cam: [[0, [-5, 1.8, 25], [0, 6.4, 8], 56], [1, [-1.5, 1.6, 21], [0, 7.6, 8], 54]],

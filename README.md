@@ -17,4 +17,3 @@
 - Edit captions live: `npm run studio`
 - Move viewer for single characters: `npm run serve`
 - Install on a new machine: `./setup.sh`
-- Not finished yet: the "Huss" short. Script is in `scripts/huss.md`; its characters, props and moves are modelled, the voice and shots are still to come.
