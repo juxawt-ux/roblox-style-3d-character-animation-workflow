@@ -71,7 +71,7 @@ export async function createShot(aspect, renderer) {
     // mayor
     { at: at('then'), size: 34, ahead: .5, shake: () => .04, cam: [[0, [3.2, 3.0, -15], [0, 5.3, -28], 50], [1, [1.8, 3.2, -17.4], [0, 5.6, -28], 46]],
       people: [{ who: 'mayor', y: 1.6, z: -29.6, clip: shout(2.8) }, ...row('Cheer', [['grant', -5.6, -32], ['dana', 5.6, -32], ['bob', -9, -34], ['ivy', 9, -34]])],
-      fx: (u, T) => { FACE(0, 6.4, -29.6); T.chunk(0, .8, -29, [12, 1.6, 7], '#b9794a', [0, 0, 0]); T.use('Podium', { y: 1.6, z: -27.4, s: .92 }); plus(T, u, 12, [0, 8.0, -29.6], .16, '+$1', GREEN, .5, 1.5); COIN(T, u % .45, 14, [0, 6, -28], 9); } },
+      fx: (u, T) => { FACE(0, 6.4, -29.6); T.chunk(0, .8, -29, [12, 1.6, 7], '#b9794a', [0, 0, 0]); T.use('Podium', { y: 1.6, z: -27.4, s: .92 }); plus(T, u, 10, [0, 8.0, -29.6], .2, '+$1', GREEN, .5, 1.5); COIN(T, u % .45, 14, [0, 6, -28], 9); } },
     { at: at('and', 2), size: 62, ahead: .5, cam: [[0, [-3, 2.6, 25], [0, 11, -8], 64], [1, [2, 4.2, 22], [0, 9, -10], 62]],
       people: [...crowd('Reach', 6), ...row('Cheer', [['mayor', 0, 12.4, .1], ['cab', -11, 10, .3], ['gus', 11, 9, -.3]])], fx: (u, T) => { FACE(0, 4.8, 12.4); rain(T, u, 200, { z: 2, l: 44, w: 30, h: 28, v: 9, s: 1.15 }); COIN(T, (u + .2) % 1.2, 40, [0, 12, 4], 9); } },
     { at: at('but', 2), size: 50, ahead: .5, shake: u => .25 * Math.exp(-5 * Math.abs(u - .9)), cam: [[0, [5, 4, 2], [0, 8.6, -26], 62], [1, [2.4, 3.8, -3], [0, 8.2, -26], 60]],
@@ -81,7 +81,7 @@ export async function createShot(aspect, renderer) {
     { at: at('so', 2), size: 60, ahead: .6, shake: u => { const q = u - (COSTS - at('so', 2)) - .16; return q > 0 ? .9 * Math.exp(-6 * q) : 0; }, cam: [[0, [-9, 24, -26], [0, 33, -68], 52], [.7, [-3, 25, -24], [0, 33.4, -68], 50], [1, [0, 26, -26], [0, 33, -68], 50]],
       fx: (u, T) => { const q = u - (COSTS - at('so', 2)) - .16; if (q > 0) { T.ring(0, 31, -64, 26 * (1 - Math.exp(-4 * q)), '#ff6a5a', 1 - 1.6 * q); burst(T, q, 50, [0, 30, -62], 26, { s: 1.2 }); } } },
     { at: at('and', 3), size: 44, ahead: .5, shake: () => .06, cam: [[0, [-5, 3.4, 19], [0, 6, 0], 56], [1, [4.5, 3.6, 18], [0, 6.6, 0], 54]],
-      people: crowd([[0, 'Huss', 1.9]], 2), fx: (u, T) => { FACE(.4, 4.8, 3.2); plus(T, u, 16, [0, 6.9, 2], .13, '-$1', RED, .85, 2.9); rain(T, u, 130, { up: -1, z: 0, l: 18, w: 22, h: 24, v: 13 }); } },
+      people: crowd([[0, 'Huss', 1.9]], 2), fx: (u, T) => { FACE(.4, 4.8, 3.2); plus(T, u, 10, [0, 6.9, 2], .24, '-$1', RED, .85, 2.9); rain(T, u, 130, { up: -1, z: 0, l: 18, w: 22, h: 24, v: 13 }); } },
     { at: at('ten'), size: 52, ahead: .5, cam: [[0, [6, 3.4, 23], [0, 4.0, 2], 52], [1, [-4, 3.0, 21], [0, 4.2, 2], 50]], look: { saturation: .72, exposure: .78 },
       people: [...crowd('Sad', 2), ...row('Sad', [['mayor', -1.5, 8.4, .1], ['gus', 11, 6.6, -.3]])], fx: (u, T) => { T.use('Bill', { x: -10 + 7 * u, y: 1.2 + .8 * Math.abs(Math.sin(u * 4)), z: 12, rx: u * 3, ry: u * 2, rz: u * 4, s: 1 }); T.each(14, (i, r) => T.puff(-14 + (r(1) * 28 + 5 * u) % 28, .1 + .2 * r(2), 9 + 3 * r(3), .1 + .12 * r(4), '#cfc3b0')); } },
     // rich
@@ -93,11 +93,11 @@ export async function createShot(aspect, renderer) {
       people: [{ who: 'rich', z: 12, x: -.4, clip: [[0, 'Cheer', 1]] }, ...row('Cheer', [['ruby', -8.4, 8, .5], ['leo', 8.4, 8, -.5], ['bob', -10.4, 4, .5], ['ivy', 10.6, 4, -.5]])],
       fx: (u, T) => { const q = u - .35; T.use('GiantPizza', { z: 1, rx: -.12, y: q < 0 ? 46 * (1 - (u / .35) ** 2) : 1.6 * Math.abs(Math.sin(q * 9)) * Math.exp(-4 * q) }); if (q > 0) T.each(30, (i, r) => { const a = r(1) * 6.3, v = 9 * (1 - Math.exp(-3 * q)); T.puff(Math.cos(a) * (5 + v), .6 + r(2) * 2, 2 + Math.sin(a) * (3 + v * .6), 1.3 * r(3) * Math.max(0, 1 - q), '#fff8ec'); }); } },
     { at: at('took'), size: 22, ahead: .4, cam: [[0, [1.9, 4.7, 21.5], [0, 4.5, 12], 40], [1, [1.1, 4.7, 19.6], [0, 4.6, 12], 36]],
-      people: [{ who: 'rich', z: 12, clip: [[0, 'Bite', 1.1], [at('and', 4) - at('took'), 'Idle', 1, .15]], offset: .1, hold: { name: 'Slice', s: .85, rot: [.5, .5, .2], lift: [.7, -.35, .5], move: u => ({ show: u < at('and', 4) - at('took') + .1 }) } }], fx: (u, T) => { T.use('GiantPizza', { z: 1, rx: -.12 }); } },
+      people: [{ who: 'rich', z: 12, clip: [[0, 'Bite', 1.1], [at('and', 4) - at('took'), 'Idle', 1, .15]], offset: .1, hold: { name: 'Slice', s: .85, rot: [.5, .5, .2], lift: [.7, -.05, .5], move: u => ({ show: u < at('and', 4) - at('took') + .1 }) } }], fx: (u, T) => { T.use('GiantPizza', { z: 1, rx: -.12 }); } },
     { at: at('huss', 7), size: 24, ahead: .4, shake: u => .35 * Math.exp(-6 * Math.max(0, u - .1)), cam: [[0, [.9, 4.5, 20.4], [0, 4.8, 12], 46], [1, [.6, 4.4, 20], [0, 5.3, 12], 50]],
       people: [{ who: 'rich', z: 12, clip: shout(1.0), offset: .2 }], fx: (u, T) => { T.use('GiantPizza', { z: 1, rx: -.12 }); FACE(0, 4.8, 12); T.word('last', '-$1', 0, 5.9, 12, .95, RED, u - .12, .8); burst(T, u - .1, 26, [0, 4.8, 11], 10); } },
     { at: at('oh'), size: 30, ahead: .45, shake: u => .06, cam: [[0, [.4, 4.2, 23.5], [0, 4.7, 12], 48], [.35, [.2, 4.6, 18.8], [0, 4.9, 12], 40], [1, [0, 4.7, 18], [0, 5.0, 12], 38]],
-      people: [{ who: 'rich', z: 12, clip: 'Panic' }], fx: (u, T) => { T.use('GiantPizza', { z: 1, rx: -.12 }); FACE(0, 4.8, 12); rain(T, u, 90, { up: -1, z: 9, l: 9, w: 14, h: 20, v: 14 }); plus(T, u, 9, [0, 5.9, 11.4], .18, '-$1', RED, .48, 1.2); } },
+      people: [{ who: 'rich', z: 12, clip: 'Panic' }], fx: (u, T) => { T.use('GiantPizza', { z: 1, rx: -.12 }); FACE(0, 4.8, 12); rain(T, u, 90, { up: -1, z: 9, l: 9, w: 14, h: 20, v: 14 }); plus(T, u, 9, [0, 5.9, 11.4], .24, '-$1', RED, .4, .95); } },
   ]);
   const { update } = d; d.update = t => { face = null; sign(t); update(t); };
   const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene(); env.add(town.sky.clone());
