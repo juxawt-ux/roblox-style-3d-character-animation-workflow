@@ -43,3 +43,13 @@ Reference: a 75 s TikTok with 13.5 M views (a town where losing a dance battle g
 - **Props**: name tags on shirts, plain white signs, speech bubbles and scoreboards that pop in at the top with black text and one red or blue word.
 - **Captions**: one word at a time, small, white with a thin black outline, a little above the middle of the lower half (about 58% of the height), never covering a sign. Not the big coloured ones.
 - **Sound**: about -14 LUFS, steady, music quietly underneath, one signature sound for the gag.
+
+### Directing rules (from the workflow tutorial the user sent)
+- **Six steps**: references, study (characters, lighting, camera, captions, speed), engine, story, voice and sync, review and fix. Review means: watch it, list what is weak, fix it, look again.
+- **Story**: strange rule, then something feels off, then a surprising twist. For power stories: a public test, a wrong result, someone walks away, one tiny move with a huge effect, one quiet last line.
+- **Cuts** sit on an action (a turn, a fall, a door, a look), not just on a timer; still one every 1-2 s.
+- **Camera** has a reason: follow him, over the shoulder, pull back when he is alone, close-up for a feeling. Same small set of moves in the whole video.
+- **If you see it, you hear it**: steps, falls, doors, cloth, every visible action gets its own sound.
+- **Acting**: the face changes before the body moves; blinks, looks, raised brows, mouth shapes, a short hold on the reaction.
+- **Detail wanted**: layered hair strands, cloth folds and seams on shirts, belts, bags, shoes, accessories; soft light with contact shadows, a blurred foreground, coloured light from screens; interiors too (school hall, classroom), not only streets.
+- Two caption looks: small white single words as standard, one big coloured word for the punchline only.
