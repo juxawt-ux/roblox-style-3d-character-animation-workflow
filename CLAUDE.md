@@ -31,3 +31,15 @@ Commit and push sources to `main`. Never commit keys, `.env` files, packages, re
 - New models can be checked with `npm run film -- gallery --stills 0,1,2`.
 - Parts so far: `dungeon` (floors 1-5), `shadow` (floor 6, his shadow becomes a friend, ends happily with THE END). The user wants the series to end with part 2: no part 3, no further floors.
 - Music: the user did not like the bouncy town groove in the dungeon. Use the dark modern beat kit `audio/beat.mjs` (one steady tempo, real drops), as in `audio/shadow.mjs`, for dungeon and fight stories.
+
+## Default format for every new short: "In this town…" (user's choice, January 2027)
+Reference: a 75 s TikTok with 13.5 M views (a town where losing a dance battle gives you a new name). Copy the format, never its characters, names, logos, dance clip or lines.
+- **Premise in one sentence** in the first 2 s: "In this town, if you …, …". One absurd rule everybody gets at once. The opening picture already shows something huge or strange.
+- **Running gag**: one funny made-up word or move that returns every few seconds, always with the same camera jump, sound and hit.
+- **Escalation**: ordinary people one after another (grandma, mailman, mayor, a whole club), each with a small joke, numbers getting bigger, days on signs.
+- **Hero** appears in the middle, trains secretly, challenges the giant. Twist verdict, then an **open question** for the comments ("Who won?") and a playful follow sign at the end. About 60-75 s.
+- **Look**: bright midday sun, deep blue sky, strong colours, clean plastic shapes, crisp shadows, tiny crowd against a giant, lots of city behind it. Faces simple and dry: half-closed eyes, small mouths, deadpan looks.
+- **Camera**: a new shot about every 1-1.5 s, mostly chest-up portraits facing the camera, low angles for the giant, hard cuts, small push-ins on the gag.
+- **Props**: name tags on shirts, plain white signs, speech bubbles and scoreboards that pop in at the top with black text and one red or blue word.
+- **Captions**: one word at a time, small, white with a thin black outline, a little above the middle of the lower half (about 58% of the height), never covering a sign. Not the big coloured ones.
+- **Sound**: about -14 LUFS, steady, music quietly underneath, one signature sound for the gag.
