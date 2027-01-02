@@ -16,3 +16,19 @@ Ideas for the own story: auras are animals/places/powers, not just colours, each
 Frost (ice crown, snow ring), Demon (horns, ember cracks), Galaxy (spiral arms, planets), Divine (halo, wings of light),
 Storm, Jungle, Ghost, Candy as the joke one. Each gets a rarity title. Hero's aura is a tiny flickering spark that
 everybody laughs at; each fight shows one more thing about it; the twist has to answer why it is so small.
+
+Creative aura abilities (asked for by the user; each has its own shape, floor, sound and a use in a fight):
+- Divine: wings of light and a halo; every hit that lands on him heals him. Weakness: blinded by his own light
+- Galaxy: planets circle him, he throws them; can switch gravity off in the arena
+- Demon: horns and a second, huge face behind him that copies each punch a moment later
+- Frost: freezes the opponent's aura itself, it hangs in the air as an ice statue and shatters
+- Time: a clock ring under the feet; rewinds the last three seconds
+- Mirror: looks like the opponent's aura, sends every attack back
+- Dragon: the aura becomes a dragon that coils around him and bites by itself
+- Shadow Army: everyone who lost becomes a soldier of smoke
+- Magnet/Thief: pulls pieces off other auras and wears them as a patchwork
+- Sound: every step is a shock wave; loses its strength when the crowd is silent
+- Candy (joke): the enemy's aura turns into cotton candy and gets eaten
+- Sleep (joke): an old man who sleeps through the fight while his aura wins
+- Hero: a tiny spark. Idea for the twist: it is not weak, it is asleep, because it holds what everyone else gave away
+Rising strength, shown on the board: Common, Rare, Epic, Legendary, Divine, and one line with only "???"
