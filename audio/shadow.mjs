@@ -1,45 +1,65 @@
 // The track and effects for "shadow", timed from the narration.
 import { readFileSync } from 'node:fs';
-import { Track, fx, play, groove } from './synth.mjs';
+import { Track, fx } from './synth.mjs';
+import { Song, tempo } from './beat.mjs';
 const words = JSON.parse(readFileSync(new URL('../web/film/shadow.words.json', import.meta.url)));
 const list = words.map(w => w.text.toLowerCase().replace(/[^a-z']/g, ''));
 const P = (s, k = 0) => { const q = s.split(' '), i = list.findIndex((_, i) => q.every((w, j) => list[i + j] === w)); if (i < 0) throw new Error('Not in the script: ' + s); return words[i + k].start - .04; };
 const LEN = Math.ceil((words.at(-1).end + 1.5) * 30) / 30, out = n => new URL(`../public/shadow-${n}.wav`, import.meta.url);
 
 // ---------- music ----------
-const m = new Track(LEN);
-const section = (a, b, want, chords, tunes, o = {}) => { const n = Math.max(1, Math.round((b - a) / want)), beat = (b - a) / n; for (let i = 0; i < n; i += 4) groove(m, a + i * beat, beat, chords[(i / 4) % chords.length], { beats: Math.min(4, n - i), melody: tunes[(i / 4) % tunes.length].filter(([t]) => t < n - i), ...o }); return beat; };
-const C = [60, 64, 67, 72], F = [65, 69, 72, 77], G = [67, 71, 74, 79], A = [57, 60, 64, 69], D = [62, 65, 69, 74], E = [64, 68, 71, 76];
-const up = (c, k) => c.map(n => n + k), rise = (t, k) => t.map(b => b.map(([w, n]) => [w, n + k]));
-const happy = [[[0, 76], [.5, 79], [1, 84], [2, 83], [2.5, 79], [3, 76]], [[0, 77], [.5, 81], [1, 84], [2, 86], [3, 84]], [[0, 79], [.5, 83], [1, 86], [1.5, 88], [2, 86], [3, 83]]];
-const fight = [[[0, 69], [.5, 72], [1, 76], [1.5, 75], [2, 76], [3, 72]], [[0, 74], [.5, 77], [1, 81], [2, 80], [3, 77]], [[0, 76], [.5, 80], [1, 83], [1.5, 80], [2, 76], [2.5, 80], [3, 83]]];
-const creepy = [[[0, 69], [1, 72], [1.5, 71], [2.5, 68]], [[0, 69], [.5, 76], [1.5, 75], [2.5, 72]], [[0, 74], [1, 72], [2, 71], [3, 68]]], dark = [A, F, [62, 65, 69, 74], E];
-// the theft: a fast chase
-section(0, P('and he opened'), .34, [A, F, E], fight, { gain: 1.05 });
-const o0 = P('and he opened'), j0 = P('so i jumped'), w0 = P('the shadow world'), m0 = P('and mine had'), f0 = P('fire i ran'), b0 = P('but he forgot'), g0 = P('i bonked a ghost'), n0 = P('now it was'), bo = P('boom but'), r0 = P('then i remembered'), cl = P('so i climbed'), su = P('the sun sun', 1), sp = P('sun power'), wh = P('and then he whispered'), wa = P('and we walked'), de = P('but deep below'), se = P('floor seven');
-play.pad(m, o0, [33, 45, 51, 57], j0 - o0, .13, -.2); for (let t = o0, i = 0; t < j0; t += .28, i++) play.kick(m, t, .5 + .03 * i);
-play.pad(m, j0, [45, 52, 57, 60], w0 - j0, .09, -2); for (let t = j0, i = 0; t < w0; t += .12, i++) play.pluck(m, t, 93 - i, .22, i % 2 ? .6 : -.6);
-// the upside-down world: music box over a low heartbeat
-play.pad(m, w0, [33, 45, 52, 57, 60], m0 - w0 + .2, .11, 0); for (let t = w0, i = 0; t < m0; t += .4, i++) { play.kick(m, t, .6); play.bass(m, t, [33, 33, 36, 32][(i >> 2) % 4], .35, .5); play.bells(m, t, [81, 84, 83, 80, 76, 80, 83, 87][i % 8], .15, i % 2 ? .6 : -.6, -.1); play.pluck(m, t + .2, [69, 72, 71, 68][i % 4], .2, i % 2 ? .5 : -.5); }
-section(m0, f0, .3, [A, E], rise(fight, 0), { gain: 1.05 }); section(f0, b0, .28, [A, D, E], rise(fight, 1), { gain: 1.15 });
-play.pad(m, b0, [57, 60, 64, 69], g0 - b0, .09, .35); for (let t = b0, i = 0; t < g0; t += .2, i++) { play.pluck(m, t, 57 + [0, 3, 7, 12, 15, 12, 7, 3][i % 8] + 2 * (i >> 3), .24, i % 2 ? .4 : -.4); if (i % 2 === 0) play.kick(m, t, .35); play.hat(m, t + .1, .1); }
-// four new powers, each one step higher
-['i bonked a ghost', 'i bonked a skeleton', 'i bonked a sleeping', 'i even bonked', 'now it was'].map(s => P(s)).forEach((t, y, a) => { if (a[y + 1]) { section(t, a[y + 1], .34, [A, F, C, G].map(c => up(c, y)), rise(happy, y), { gain: 1 + .05 * y }); play.pad(m, t, up([57, 64, 69], y), a[y + 1] - t, .035); } });
-section(n0, bo, .29, [up(A, 2), up(D, 2), up(E, 2)], rise(fight, 2), { gain: 1.25 }); play.pad(m, n0, [47, 54, 59], bo - n0, .06);
-// he grows: one drum step deeper every time
-play.pad(m, bo, [33, 40, 45], .9, .14, -.5); section(P('but every time'), P('bigger and'), .31, [A, E], fight, { gain: 1.05 });
-[P('bigger and'), P('bigger and', 2), P('bigger then')].forEach((t, i) => { play.pad(m, t, up([33, 39, 45, 51], 2 * i), .8, .17, -.3); play.bass(m, t, 33 + i, .8, .9); play.kick(m, t, 1); play.kick(m, t + .18, .8); play.kick(m, t + .36, .8); });
-play.pad(m, r0, [57, 60, 64, 69], cl - r0, .08, .3); for (let t = r0, i = 0; t < cl; t += .18, i++) play.pluck(m, t, 69 + [0, 3, 7, 12][i % 4] + 2 * (i >> 2), .2, i % 2 ? .5 : -.5); play.bells(m, P('light so'), 93, .3); play.bells(m, P('light so') + .1, 97, .25);
-section(cl, su, .27, [[57, 61, 64, 69], [62, 66, 69, 74], [64, 68, 71, 76]], [[[0, 69], [.5, 73], [1, 76], [1.5, 81], [2, 85], [3, 88]], [[0, 74], [1, 78], [2, 81], [3, 86]], [[0, 76], [.5, 80], [1, 83], [2, 88], [3, 92]]], { gain: 1.15 });
-const hero = [[[0, 81], [1, 85], [1.5, 88], [2, 93], [3, 88]], [[0, 90], [1, 86], [2, 90], [3, 93]], [[0, 88], [.5, 90], [1, 93], [2, 97], [3, 93]]], Hc = [[57, 61, 64, 69], [62, 66, 69, 74], [64, 68, 71, 76]];
-play.pad(m, su, [45, 57, 61, 64, 69, 76], sp - su + .4, .13); section(sp, wh, .31, Hc, hero, { gain: 1.25 });
-// the lonely shadow: only marimba and a soft pad
-[[57, 61, 64], [54, 57, 61], [50, 57, 62], [52, 56, 59]].forEach((c, i, a) => { const q = (wa - wh) / 4; play.pad(m, wh + i * q, c, q + .2, .1); [0, 2, 1, 2, 0, 1].forEach((k, j) => play.marimba(m, wh + i * q + j * q / 6, c[k] + 12, .3)); play.bells(m, wh + i * q + q / 2, c[2] + 24, .13, i % 2 ? .4 : -.4); });
-section(wa, de, .36, Hc, hero, { gain: 1.1 });
+// One dark song in A minor on one steady beat (kit in beat.mjs): heist, falling, drop, duel, sunrise, lonely piano, way home, floor seven.
+const o0 = P('and he opened'), j0 = P('so i jumped'), w0 = P('the shadow world'), m0 = P('and mine had'), f0 = P('fire i ran'), b0 = P('but he forgot'), g0 = P('i bonked a ghost'), n0 = P('now it was'), bo = P('boom but'), ev = P('but every time'), bi = P('bigger and'), r0 = P('then i remembered'), cl = P('so i climbed'), su = P('the sun sun', 1), sp = P('sun power'), wh = P('and then he whispered'), wa = P('and we walked'), de = P('but deep below'), se = P('floor seven');
+const { bpm, beat } = tempo([[w0, 2], [f0, 4], [g0, 2], [n0, 2], [bo, 2], [sp, 4], [wa, 2], [se, 2]]), q = beat / 4, at = t => Math.round(t / q);
+const m = new Song(LEN), minor = [[45, 57, 60, 64], [41, 53, 57, 60], [38, 50, 53, 57], [40, 52, 56, 59]], major = [[36, 48, 52, 55], [43, 55, 59, 62], [45, 57, 60, 64], [41, 53, 57, 60]];
+// runs fn(time, step, bar) on every sixteenth note of a part
+const part = (a, b, fn) => { for (let i = at(a), s = 0; i < at(b); i++, s++) fn(i * q, s % 16, s >> 4, s); };
+const KICK = [0, 6, 10], HARD = [0, 3, 6, 10, 11];
+const drums = (t, s, bar, { g = 1, hard = false, hats = 1 } = {}) => {
+  if ((hard ? HARD : KICK).includes(s)) m.kick(t, .85 * g); if (s === 4 || s === 12) m.snare(t, .46 * g);
+  if (hats && s % 2 === 0) m.hat(t, (s % 4 ? .15 : .1) * hats, s === 14); if (hats && bar % 2 && s > 12) { m.hat(t, .1 * hats, false, -.4); m.hat(t + q / 2, .08 * hats, false, .4); }
+};
+const sub = (t, s, c, g = .5) => { if (s === 0) m.sub(t, c[0], q * 5.6, g); if (s === 6) m.sub(t, c[0], q * 3.6, g * .9); if (s === 10) m.sub(t, c[0], q * 5.6, g, c[0] + (s === 10 ? -5 : 0)); };
+const riff = [0, , 0, 12, , 0, , 10, 0, , 0, 7, , 3, 5, ,];
+const bells = [[69, , , 72, , , 76, , 75, , 72, , 69, , , ,], [65, , , 69, , , 72, , 71, , 69, , 65, , 69, ,], [74, , , 72, , , 69, , 65, , 69, , 74, , , ,], [76, , , 74, , , 71, , 68, , 71, , 76, , 80, ,]];
+const call = (t, s, bar, g = .17, k = 0) => { const n = bells[bar % 4][s]; if (n) m.bell(t, n + k, g, s % 4 ? .25 : -.25); };
+const hit = (x, n = 33, g = .8) => { const t = at(x) * q; m.kick(t, 1); m.sub(t, n, 1.3, g); m.crash(t, .26); };
+
+// the theft: sneaky bass riff, straight in
+m.crash(0, .2); part(0, o0, (t, s, bar) => { const c = minor[bar % 4]; drums(t, s, bar, { g: .85 }); if (riff[s] != null) m.saw(t, c[0] + riff[s], q * .8, .3, 700); if (bar) call(t, s, bar, .11); if (s === 0) m.choir(t, c.slice(1), q * 16, .03); });
+// the portal opens and he falls
+m.rise(o0, j0 - o0, .3); m.choir(o0, [45, 52, 57, 58], j0 - o0, .06, 900); part(o0, j0, (t, s) => { if (s % 4 === 0) { m.kick(t, .8); m.saw(t, 33, q * 3, .3, 400); } if (s % 2) m.hat(t, .1); });
+hit(j0); part(j0, w0, (t, s, bar, i) => m.pick(t, [88, 84, 81, 76][i % 4] - 12 * ((i >> 3) % 3), .17, i % 2 ? .6 : -.6)); m.choir(j0, [45, 52, 57, 60], w0 - j0, .05);
+// shadow world: choir, slow deep bass, music box
+hit(w0, 33, .7); part(w0, m0, (t, s, bar) => { const c = minor[bar % 4]; if (s === 0) { m.choir(t, c.slice(1), q * 16, .075, 900); m.sub(t, c[0], q * 11, .5); m.kick(t, .7); } if (s === 8) m.snare(t, .28); if (s === 10) m.kick(t, .5); if (s % 4 === 2) m.hat(t, .09); const n = bells[bar % 4][s]; if (n) m.piano(t, n + 12, .2, s % 4 ? .5 : -.5); });
+// all powers: build, then the drop for the chase
+m.rise(m0, f0 - m0, .32); m.roll(m0, (at(f0) - at(m0) - 1) * q, beat, .34); part(m0, f0, (t, s, bar, i) => { m.saw(t, 33 + (i >> 2), q * .8, .24, 300 + 60 * i); });
+hit(f0); part(f0, b0, (t, s, bar) => { const c = minor[bar % 4]; drums(t, s, bar, { hard: true }); sub(t, s, c, .55); call(t, s, bar, .2); if (s % 4 === 2) m.lead(t, c[2] + 12, q * 1.6, .035, 2600); });
+// he has an idea: drums stop, ticking pick
+part(b0, g0, (t, s, bar, i) => { m.pick(t, [57, 60, 64, 69, 72, 69, 64, 60][i % 8], .17, i % 2 ? .4 : -.4, 1200 + 30 * i); if (s % 4 === 0) m.hat(t, .12); if (s === 0) m.choir(t, minor[bar % 4].slice(1), q * 16, .04); }); m.rise(g0 - beat * 4, beat * 4, .3); m.roll(at(g0) * q - beat * 2, beat * 2 - q, beat, .3);
+// four stolen powers: same groove, one layer more each time
+const layers = ['i bonked a ghost', 'i bonked a skeleton', 'i bonked a sleeping', 'i even bonked'].map(x => P(x)); layers.forEach(t => m.crash(at(t) * q, .14));
+part(g0, n0, (t, s, bar) => { const c = minor[bar % 4], y = layers.filter(x => at(x) * q <= t + .001).length; drums(t, s, bar, { g: .8 + .05 * y, hats: .7 + .1 * y }); if (riff[s] != null) m.saw(t, c[0] + riff[s], q * .8, .27, 500 + 250 * y); if (y > 1) call(t, s, bar, .09 + .02 * y); if (y > 2 && s === 0) m.choir(t, c.slice(1), q * 16, .05, 1500); if (y > 3 && s % 2) m.pick(t, c[1 + (s >> 1) % 3] + 24, .1, s % 4 > 1 ? .5 : -.5); });
+// hammer against hammer
+hit(n0); part(n0, bo, (t, s, bar) => { const c = minor[bar % 4]; drums(t, s, bar, { hard: true, g: 1.05 }); sub(t, s, c, .55); call(t, s, bar, .17); const l = [[69, 0, 6], [72, 6, 6], [76, 12, 4]].find(x => x[1] === s); if (l) m.lead(t, l[0] + [0, 0, 5, 4][bar % 4], q * l[2] * .95, .05); });
+// he grows: heavy half-time steps, one note higher each time
+hit(bo, 33, .9); part(ev, bi, (t, s) => { if (s % 8 === 0) { m.kick(t, .9); m.sub(t, 33, q * 7, .5); } if (s % 8 === 4) m.snare(t, .4); if (s % 2 === 0) m.saw(t, 45 + [0, 0, 3, 0, 0, 0, 1, 0][s >> 1], q * 1.5, .22, 500); });
+[bi, P('bigger and', 2), P('bigger then')].forEach((t, i) => { hit(t, 33 + i, .8); m.choir(t, [45, 52, 57, 60].map(n => n + i), .9, .08, 1600); m.lead(t, 57 + i, .5, .05, 1800); });
+// light: soft piano climbs, the beat comes back underneath, sunrise drop in major
+part(r0, cl, (t, s, bar, i) => { if (i % 2 === 0) m.piano(t, [57, 60, 64, 69, 72, 76, 81, 84][(i >> 1) % 8], .22, i % 4 ? .4 : -.4); if (s === 0) m.choir(t, [53, 57, 60], q * 16, .05); }); [0, 4, 7].forEach((n, i) => m.piano(P('light so') + i * .05, 84 + n, .22, i * .4 - .4));
+m.rise(cl, su - cl, .34); m.roll(cl, (at(su) - at(cl) - 2) * q, beat, .3); part(cl, su, (t, s, bar, i) => { const k = i / (at(su) - at(cl)); if (s % 4 === 0) m.kick(t, .7); m.pick(t, 55 + [0, 4, 7, 12][i % 4] + [0, 2, 4, 5][Math.floor(k * 4)], .15, i % 2 ? .5 : -.5, 800 + 3500 * k); });
+hit(su, 36, .7); m.choir(su, [48, 55, 60, 64, 67], sp - su + .2, .08, 2200);
+const sun = [[[72, 0, 3], [76, 3, 3], [79, 6, 6], [76, 12, 4]], [[74, 0, 3], [79, 3, 3], [83, 6, 6], [79, 12, 4]], [[76, 0, 3], [81, 3, 3], [84, 6, 6], [83, 12, 4]], [[81, 0, 6], [79, 6, 4], [77, 10, 6]]];
+const shine = (t, s, bar, g = 1, lead = .06) => { const c = major[bar % 4]; drums(t, s, bar, { g }); sub(t, s, c, .48 * g); if (s === 0) m.choir(t, c.slice(1).map(n => n + 12), q * 16, .05 * g, 2600); const l = sun[bar % 4].find(x => x[1] === s); if (l) lead ? m.lead(t, l[0], q * l[2] * .95, lead) : m.piano(t, l[0], .3); if (s % 2 === 0) m.pick(t, c[1 + (s >> 1) % 3] + 24, .09 * g, s % 4 ? .5 : -.5); };
+hit(sp, 36); part(sp, wh, (t, s, bar) => shine(t, s, bar));
+// the lonely shadow: the sun tune again, slow, only piano and choir
+part(wh, wa, (t, s, bar) => { const c = [major[2], major[3], major[0], major[1]][bar % 4]; if (s === 0) { m.choir(t, c.slice(1), q * 16, .05, 800); m.piano(t, c[1] - 12, .2); } if (s % 4 === 2) m.piano(t, c[1 + (s >> 2) % 3] + 12, .13, .3); const l = sun[(bar + 2) % 4].find(x => x[1] === s); if (l) m.piano(t, l[0], .25, -.2); });
+// going home together, warm and relaxed
+m.crash(at(wa) * q, .16); part(wa, de, (t, s, bar) => shine(t, s, bar, .8, 0));
 // floor seven
-play.pad(m, de, [36, 42, 48, 51], se - de + .1, .12, .05); for (let t = de, i = 0; t < se; t += .46, i++) { play.bells(m, t, [72, 78, 75, 71][i % 4], .16, i % 2 ? .6 : -.6, -.4); play.kick(m, t, .6); play.kick(m, t + .15, .4); }
-for (const [t, n] of [[se, 26], [P('floor seven', 1) + .1, 24]]) { play.bass(m, t, n + 12, 1.6, .9); play.pad(m, t, [n + 12, n + 18, n + 24], 1.7, .16, -.3); }
-m.echo(.3, .3, .28).reverb(.2).save(out('music'));
+m.choir(de, [33, 45, 51, 57], se - de + .2, .085, 700); m.rise(se - 1.6, 1.6, .3); part(de, se, (t, s, bar, i) => { if (s % 8 === 0) m.kick(t, .8); if (s % 8 === 2) m.kick(t, .5); if (s % 4 === 0) m.piano(t, [81, 80, 76, 75][(i >> 2) % 4], .16, i % 8 ? .5 : -.5); });
+hit(se, 33, .9); hit(P('floor seven', 1) + .1, 28, .95); m.choir(se, [45, 51, 57, 60], LEN - se, .09, 1500);
+m.mix(beat).save(out('music'));
 
 // ---------- effects ----------
 const s = new Track(LEN);
@@ -75,4 +95,4 @@ for (let i = 0; i < 12; i++) fx.pop(s, wa + .1 + i * .13, { gain: .22, pitch: .8
 fx.slide(s, de, { dur: 1.3, gain: .32, from: 40, to: 85 }); for (let i = 0; i < 16; i++) fx.clack(s, de + .3 + i * .06, { gain: .25 + .01 * i, pan: Math.sin(i * 3) * .6 }); const ey = P('something opened', 1); for (let i = 0; i < 7; i++) fx.pop(s, ey + i * .06, { gain: .4, pitch: .35 + .05 * i, pan: i % 2 ? .4 : -.4 }); fx.slide(s, ey, { dur: .7, gain: .3, from: 60, to: 240 }); boom(ey + .5, 1.1); growl(ey + .6, 1);
 boom(se, 1.2); boom(P('floor seven', 1) + .1, 1.4); fx.bell(s, words.at(-1).end + .35, { gain: .5, pitch: .5 });
 s.reverb(.12).save(out('sfx'));
-console.log('music and sfx saved,', LEN.toFixed(2), 's');
+console.log('music and sfx saved,', LEN.toFixed(2), 's, beat', bpm.toFixed(1));
