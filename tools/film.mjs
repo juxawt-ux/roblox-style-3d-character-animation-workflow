@@ -22,7 +22,7 @@ const open = async () => {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => m.type() === 'error' && errors.push(m.text()));
   await page.goto(`${server.url}film/index.html?shot=${shot}&w=${o.width}`);
-  await page.waitForFunction(() => window.info, null, { timeout: 120000 }).catch(e => { throw new Error(errors.join('\n') || e.message); });
+  await Promise.race([page.waitForFunction(() => window.info, null, { timeout: 120000 }), new Promise((_, no) => page.once('pageerror', no))]).catch(e => { throw new Error(errors.join('\n') || e.message); });
   return { page, errors };
 };
 const shoot = async (p, t, file) => {

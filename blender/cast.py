@@ -77,6 +77,16 @@ def hair(m, style, c):
                 m.torus("#ff4f8b", (.74 * x, .1, 5.02), .11, .06, 12, 6, rot=(0, math.pi / 2, 0))
                 m.ball(c, (.98 * x, .1, 4.86), .32, (.8, .95, 1.25), sub=3)
         if style == "bun": m.ball(c, (0, .2, 5.55), .36, (1, 1, .9), sub=3)
+    elif style == "curly":                              # thick curls in three layers, a few hanging over the brow
+        m.ball(c, (0, .12, 5.05), .74, (1.0, 1.0, .74), sub=3); m.box(c, (0, .46, 4.8), (1.3, .46, .8), .2, 3)
+        dark = "#1c1210"
+        for ring, (n, r, z, q) in enumerate(((16, .68, 5.0, .25), (13, .58, 5.32, .27), (8, .32, 5.56, .28))):
+            for i in range(n):
+                a = i / n * math.tau + ring * .3; x, y = r * math.cos(a), r * math.sin(a) + .08
+                if ring == 0 and y < -.35 and abs(x) < .5: continue
+                m.ball(c if (i + ring) % 3 else dark, (x, y, z + rnd.uniform(-.06, .06)), q * rnd.uniform(.85, 1.15), (1, 1, .95), sub=2, noise=.03, seed=i)
+        for i, x in enumerate((-.5, -.28, -.05, .2, .45)): m.torus(c, (x, -.62, 5.1 + .05 * (i % 2)), .14, .085, 14, 8, rot=(math.pi / 2 + .2, 0, i)); m.ball(c, (x + .05, -.6, 5.24), .19, sub=2)
+        for x in (-1, 1): [m.ball(c, (.64 * x, -.1 + .2 * k, 4.9 - .1 * k), .2, sub=2) for k in range(3)]
     elif style == "cap":
         m.box("#3d2517", (0, .2, 4.86), (1.32, 1.0, .44), .1, 3)
         m.box(c, (0, .02, 5.18), (1.38, 1.36, .5), .2, 4)
@@ -249,6 +259,12 @@ def build(name, skin, hairstyle, haircol, top, sleeve, pants, shoes, style="tee"
         for z in (2.72, 3.12): m.box("#f5f7fa", (0, 0, z), (2.03, 1.03, .17), .03, 1)
         for x in (-.55, .55): m.box("#f5f7fa", (x, 0, 3.55), (.2, 1.035, .86), .03, 1)
         m.box("#4b5160", (0, F - .015, 3.1), (.06, .04, 1.5), 0)
+    elif style == "raincoat":                           # hood, flap, toggles, pockets, folds and seams
+        m.box(top, (0, .44, 4.0), (1.66, .8, .55), .24, 4, rot=(.3, 0, 0)); m.box(accent, (0, .2, 4.1), (1.2, .5, .3), .12, 3, rot=(.3, 0, 0))
+        m.box(top, (.08, F - .04, 3.1), (.66, .1, 1.62), .04, 2); m.box("#d99a10", (.42, F - .05, 3.1), (.035, .09, 1.6), 0)
+        for z in (2.66, 3.06, 3.46): m.cyl("#a8653a", (.12, F - .14, z), .07, .34, "x", n=10, bevel=.02); m.box("#fff3d6", (.12, F - .1, z), (.62, .03, .05), 0)
+        for x in (-1, 1): m.box(top, (.68 * x, F - .05, 2.72), (.52, .1, .46), .04, 2); m.box("#e0a012", (.68 * x, F - .09, 2.92), (.58, .09, .14), .03, 1); m.box("#e0a012", (.72 * x, F - .005, 3.5), (.4, .03, .04), 0, rot=(0, .5 * x, 0)); m.box("#e0a012", (.8 * x, F - .005, 3.3), (.26, .03, .035), 0, rot=(0, .7 * x, 0))
+        m.box("#e0a012", (0, 0, 2.38), (2.04, 1.04, .1), .03, 1); m.box("#dff2ff", (0, 0, 2.52), (2.03, 1.03, .07), .01, 1)
     elif style == "stripes":
         for z in (2.66, 3.04, 3.42): m.box(accent, (0, 0, z), (2.02, 1.02, .17), .03, 1)
     elif style == "dungarees":
@@ -294,6 +310,8 @@ CAST = {
     "mayor": dict(skin=TAN, hairstyle="tophat", haircol="#23263a", top="#23263a", sleeve="#23263a", pants="#23263a", shoes="#1a1a22", style="plain", brow="#e9e9ee", extras=("moustache", "sash", "bow")),
     "cab":   dict(skin=BROWN, hairstyle="cap", haircol="#1f2330", top="#ffc81f", sleeve=BROWN, pants="#3b4560", shoes="#ffffff", style="plain", accent="#1f2330", brow="#2a1a16", extras=("moustache", "checks")),
 }
+# the octopus town
+CAST["finn"] = dict(skin="#c98a5a", hairstyle="curly", haircol="#3a2318", top="#ffc21a", sleeve="#ffc21a", pants="#2a5f9e", shoes="#e2392f", style="raincoat", accent="#fff3d6", brow="#2a1812", extras=("freckles",))
 CAST["hero"] = CAST["milo"] | dict(extras=("freckles", "headband", "cape"))
 CAST["shade"] = dict(skin="#1a1428", hairstyle="spiky", haircol="#120d1e", top="#1d1630", sleeve="#1d1630", pants="#141022", shoes="#120d1e", style="plain", brow="#0c0914", girl="shade")
 CAST["pal"] = CAST["shade"] | dict(girl="pal")

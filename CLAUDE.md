@@ -9,7 +9,7 @@ The ElevenLabs connector must be on; if it is missing, say so.
 ## Order of work
 1. **Story**: short hook, build-up, twist, strong ending, about 30-45 s. Follow a reference in style and pacing, but keep characters and story original. Save the script in `scripts/<short>.md`.
 2. **Voice**: make it yourself with ElevenLabs, voice Chase `6AeMEyThQGg0j3LDTqnQ`, model `eleven_v4`, one take (credits are limited). Save `audio/raw/<short>.mp3` and `.words.json`, then `npm run voice` makes it high and fast with FFmpeg.
-3. **Models**: Blender scripts in `blender/`. Reuse the cast and props, add what the story needs. Different stories get different towns: `town.js` (modern, Hammer series) and `oldtown.js` (sunset old town, Huss series) exist; a new series gets its own.
+3. **Models**: Blender scripts in `blender/`. Reuse the cast and props, add what the story needs. Different stories get different towns: `town.js` (modern, Hammer series) and `oldtown.js` (sunset old town, Huss series) and `octopus.js` + `ocean.js` (white island town on a giant octopus, sea above and below) exist; a new series gets its own.
 4. **Animation**: Three.js, `web/film/<short>.js` on `director.js`. Full scenes, lively moves, 3D pop-up words, signs and cards. Every cut is timed from the narration words.
 5. **Sound**: music and effects (pops, whooshes, boings) written in JavaScript, `audio/<short>.mjs` with `synth.mjs`. No samples.
 6. **Final**: Remotion word-by-word captions, each on its beat (`remotion/shorts.js`), then `npm run film` and `npm run make`.

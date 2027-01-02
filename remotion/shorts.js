@@ -4,6 +4,8 @@ import dungeon from '../web/film/dungeon.words.json';
 import shadow from '../web/film/shadow.words.json';
 import flood from '../web/film/flood.words.json';
 import huss from '../web/film/huss.words.json';
+import octo from '../web/film/octo.words.json';
+// captions: 'small' = small white words, only strong ones big
 // strong: words that get a bigger pop; a list uses the accent colour, an object sets one per word
 const lastD = dungeon.at(-1).end, last = hammer.at(-1).end;
 export const shorts = [
@@ -26,4 +28,5 @@ export const shorts = [
   { id: 'flood', seconds: Math.ceil((flood.at(-1).end + 1.4) * 30) / 30, words: flood, strong: {
     huss: '#3ddc5a', ssuh: '#c77bff', backwards: '#c77bff', dollar: '#3ddc5a', gold: '#ffd23a', biggest: '#ffd23a', money: '#3ddc5a', dollars: '#3ddc5a', streets: '#3ddc5a', floated: '#ff7ab8', drowning: '#ff5a4a',
     thousand: '#ff5a4a', million: '#ff3b2f', sky: '#8fdcff', saved: '#7be04a', cheered: '#ffd23a', lost: '#ff5a4a', oh: '#ff3b2f', no: '#ff3b2f' } },
+  { id: 'octo', seconds: Math.ceil((octo.at(-1).end + 2.6) * 30) / 30, words: octo, captions: 'small', strong: { mom: '#ff7fd0', monster: '#ffc21a', country: '#7ff0ff' } },
 ];

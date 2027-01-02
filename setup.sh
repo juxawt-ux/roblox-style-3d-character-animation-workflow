@@ -23,3 +23,4 @@ npm run --silent flood
 npm run --silent dungeon
 npm run --silent powers
 npm run --silent oldtown
+npm run --silent octo

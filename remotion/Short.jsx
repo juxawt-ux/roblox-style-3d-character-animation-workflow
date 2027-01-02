@@ -27,6 +27,23 @@ const Caption = ({ words, strong }) => {
   );
 };
 
+// small white single words just below the middle; only the words in `strong` are big and coloured
+const Small = ({ words, strong, top = '60%' }) => {
+  const frame = useCurrentFrame(), { fps } = useVideoConfig(), first = w => Math.round(w.start * fps);
+  const i = words.findLastIndex(w => first(w) <= frame);
+  if (i < 0 || frame / fps > words[i].end + .3) return null;
+  const word = clean(words[i].text), tint = strong[word], age = frame - first(words[i]), size = tint ? 122 : 74, pop = (tint ? [.7, 1.18, 1.05] : [.86, 1.04])[age] ?? 1;
+  const style = { position: 'absolute', whiteSpace: 'nowrap', lineHeight: 1 };
+  return (
+    <AbsoluteFill style={{ top, height: 0, alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ fontFamily: 'Poppins', fontWeight: 800, fontSize: size, display: 'grid', placeItems: 'center', transform: `scale(${pop})`, filter: 'drop-shadow(0 4px 5px rgba(0,0,0,.45))' }}>
+        <span style={{ ...style, WebkitTextStroke: `${size * .16}px #000`, strokeLinejoin: 'round' }}>{word}</span>
+        <span style={{ ...style, color: tint ?? '#fff' }}>{word}</span>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 // closing card, e.g. "PART 2?"
 const End = ({ text, at }) => {
   const frame = useCurrentFrame(), { fps } = useVideoConfig(), age = frame - Math.round(at * fps);
@@ -39,7 +56,7 @@ const End = ({ text, at }) => {
   );
 };
 
-export const Short = ({ id, words, strong, seconds, end }) => {
+export const Short = ({ id, words, strong, seconds, end, captions }) => {
   const frame = useCurrentFrame(), { fps, durationInFrames } = useVideoConfig();
   // music dips under each spoken word
   const duck = f => {
@@ -49,7 +66,7 @@ export const Short = ({ id, words, strong, seconds, end }) => {
   return (
     <AbsoluteFill style={{ background: '#000' }}>
       <Img src={staticFile(`${id}-frames/${String(Math.min(frame, durationInFrames - 1)).padStart(4, '0')}.png`)} style={{ width: '100%', height: '100%' }} />
-      <Caption words={words} strong={strong} />
+      {captions === 'small' ? <Small words={words} strong={strong} /> : <Caption words={words} strong={strong} />}
       {end && <End {...end} />}
       <Audio src={staticFile(`${id}-voice.wav`)} volume={1} />
       <Audio src={staticFile(`${id}-music.wav`)} volume={duck} />

@@ -12,6 +12,7 @@
     "dungeon": ".venv/bin/python blender/dungeon.py",
     "flood": ".venv/bin/python blender/flood.py",
     "oldtown": ".venv/bin/python blender/oldtown.py",
+    "octo": ".venv/bin/python blender/octo.py",
     "film": "node tools/film.mjs",
     "voice": "node tools/voice.mjs",
     "remix": "node tools/remix.mjs",
