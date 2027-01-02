@@ -39,3 +39,24 @@ export class Song {
     return this.drums;
   }
 }
+
+// the song's building blocks: chords, drum patterns, riff, tunes and big hits, all on sixteenth notes
+export function kit(LEN, beat) {
+  const q = beat / 4, at = t => Math.round(t / q);
+  const m = new Song(LEN), minor = [[45, 57, 60, 64], [41, 53, 57, 60], [38, 50, 53, 57], [40, 52, 56, 59]], major = [[36, 48, 52, 55], [43, 55, 59, 62], [45, 57, 60, 64], [41, 53, 57, 60]];
+  // runs fn(time, step, bar) on every sixteenth note of a part
+  const part = (a, b, fn) => { for (let i = at(a), s = 0; i < at(b); i++, s++) fn(i * q, s % 16, s >> 4, s); };
+  const KICK = [0, 6, 10], HARD = [0, 3, 6, 10, 11];
+  const drums = (t, s, bar, { g = 1, hard = false, hats = 1 } = {}) => {
+    if ((hard ? HARD : KICK).includes(s)) m.kick(t, .85 * g); if (s === 4 || s === 12) m.snare(t, .46 * g);
+    if (hats && s % 2 === 0) m.hat(t, (s % 4 ? .15 : .1) * hats, s === 14); if (hats && bar % 2 && s > 12) { m.hat(t, .1 * hats, false, -.4); m.hat(t + q / 2, .08 * hats, false, .4); }
+  };
+  const sub = (t, s, c, g = .5) => { if (s === 0) m.sub(t, c[0], q * 5.6, g); if (s === 6) m.sub(t, c[0], q * 3.6, g * .9); if (s === 10) m.sub(t, c[0], q * 5.6, g, c[0] + (s === 10 ? -5 : 0)); };
+  const riff = [0, , 0, 12, , 0, , 10, 0, , 0, 7, , 3, 5, ,];
+  const bells = [[69, , , 72, , , 76, , 75, , 72, , 69, , , ,], [65, , , 69, , , 72, , 71, , 69, , 65, , 69, ,], [74, , , 72, , , 69, , 65, , 69, , 74, , , ,], [76, , , 74, , , 71, , 68, , 71, , 76, , 80, ,]];
+  const call = (t, s, bar, g = .17, k = 0) => { const n = bells[bar % 4][s]; if (n) m.bell(t, n + k, g, s % 4 ? .25 : -.25); };
+  const hit = (x, n = 33, g = .8) => { const t = at(x) * q; m.kick(t, 1); m.sub(t, n, 1.3, g); m.crash(t, .26); };
+  const sun = [[[72, 0, 3], [76, 3, 3], [79, 6, 6], [76, 12, 4]], [[74, 0, 3], [79, 3, 3], [83, 6, 6], [79, 12, 4]], [[76, 0, 3], [81, 3, 3], [84, 6, 6], [83, 12, 4]], [[81, 0, 6], [79, 6, 4], [77, 10, 6]]];
+  const shine = (t, s, bar, g = 1, lead = .06) => { const c = major[bar % 4]; drums(t, s, bar, { g }); sub(t, s, c, .48 * g); if (s === 0) m.choir(t, c.slice(1).map(n => n + 12), q * 16, .05 * g, 2600); const l = sun[bar % 4].find(x => x[1] === s); if (l) lead ? m.lead(t, l[0], q * l[2] * .95, lead) : m.piano(t, l[0], .3); if (s % 2 === 0) m.pick(t, c[1 + (s >> 1) % 3] + 24, .09 * g, s % 4 ? .5 : -.5); };
+  return { m, minor, major, part, at, drums, sub, riff, bells, call, hit, sun, shine };
+}

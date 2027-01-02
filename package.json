@@ -14,6 +14,7 @@
     "oldtown": ".venv/bin/python blender/oldtown.py",
     "film": "node tools/film.mjs",
     "voice": "node tools/voice.mjs",
+    "remix": "node tools/remix.mjs",
     "make": "node tools/make.mjs",
     "studio": "remotion studio remotion/index.jsx",
     "export": "node tools/export-glb.mjs"

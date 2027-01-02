@@ -1,47 +1,52 @@
 // The track and effects for "dungeon", timed from the narration.
 import { readFileSync } from 'node:fs';
-import { Track, fx, play, groove } from './synth.mjs';
+import { Track, fx } from './synth.mjs';
+import { kit, tempo } from './beat.mjs';
 const words = JSON.parse(readFileSync(new URL('../web/film/dungeon.words.json', import.meta.url)));
 const list = words.map(w => w.text.toLowerCase().replace(/[^a-z']/g, ''));
 const P = (s, k = 0) => { const q = s.split(' '), i = list.findIndex((_, i) => q.every((w, j) => list[i + j] === w)); if (i < 0) throw new Error('Not in the script: ' + s); return words[i + k].start - .04; };
 const LEN = Math.ceil((words.at(-1).end + 1.5) * 30) / 30, out = n => new URL(`../public/dungeon-${n}.wav`, import.meta.url);
 
 // ---------- music ----------
-const m = new Track(LEN);
-const section = (a, b, want, chords, tunes, o = {}) => { const n = Math.max(1, Math.round((b - a) / want)), beat = (b - a) / n; for (let i = 0; i < n; i += 4) groove(m, a + i * beat, beat, chords[(i / 4) % chords.length], { beats: Math.min(4, n - i), melody: tunes[(i / 4) % tunes.length].filter(([t]) => t < n - i), ...o }); return beat; };
-const C = [60, 64, 67, 72], F = [65, 69, 72, 77], G = [67, 71, 74, 79], A = [57, 60, 64, 69], D = [62, 65, 69, 74], E = [64, 68, 71, 76];
-const up = (c, k) => c.map(n => n + k), rise = (t, k) => t.map(b => b.map(([w, n]) => [w, n + k]));
-const happy = [[[0, 76], [.5, 79], [1, 84], [2, 83], [2.5, 79], [3, 76]], [[0, 77], [.5, 81], [1, 84], [2, 86], [3, 84]], [[0, 79], [.5, 83], [1, 86], [1.5, 88], [2, 86], [3, 83]]];
-const fight = [[[0, 69], [.5, 72], [1, 76], [1.5, 75], [2, 76], [3, 72]], [[0, 74], [.5, 77], [1, 81], [2, 80], [3, 77]], [[0, 76], [.5, 80], [1, 83], [1.5, 80], [2, 76], [2.5, 80], [3, 83]]];
-section(0, P('and i pulled'), .4, [C, F, G, C], happy);
-const p0 = P('and i pulled'), p1 = P('a tiny wooden'); for (let t = p0, i = 0; t < p1; t += .1, i++) play.kick(m, t, .15 + .05 * i); play.pad(m, p0, [55, 59, 62, 65], p1 - p0, .09, 2);
-[72, 71, 70, 69].forEach((n, i) => play.marimba(m, p1 + .1 + i * .24, n - 12, .5));
-section(P('the whole town'), P("and here's"), .4, [C, F], [[[0, 79], [.5, 79], [1, 76], [1.5, 79], [2, 79], [3, 76]]], { gain: .9 });
-// the dungeon: low heartbeat and a creeping line
-const n0 = P("and here's"), n1 = P('but then i found'); play.pad(m, n0, [33, 45, 52, 57, 60], n1 - n0 + .2, .1, 0);
-for (let t = n0, i = 0; t < n1; t += .42, i++) { play.kick(m, t, .75); play.bass(m, t, [33, 33, 36, 32][(i >> 2) % 4], .35, .55); play.pluck(m, t + .21, [69, 72, 71, 68][i % 4], .22, i % 2 ? .5 : -.5); if (i % 4 === 3) play.bells(m, t, 76, .1, .4, -.3); }
-play.pad(m, n1, [57, 60, 64, 69], P('year one') - n1, .08, .35); for (let t = n1, i = 0; t < P('year one'); t += .2, i++) { play.pluck(m, t, 57 + [0, 3, 7, 12, 15, 12, 7, 3][i % 8] + 2 * (i >> 3), .24, i % 2 ? .4 : -.4); if (i % 2 === 0) play.kick(m, t, .35); play.hat(m, t + .1, .1); }
-// four years: the same tune, one step higher each year
-['year one', 'year two', 'year three', 'year four', 'then i turned'].map(s => P(s)).forEach((t, y, a) => { if (a[y + 1]) { const b = section(t, a[y + 1], .36, [A, F, C, G].map(c => up(c, y)), rise(happy, y), { gain: .95 + .05 * y }); play.pad(m, t, up([57, 64, 69], y), a[y + 1] - t, .035); for (let i = 0; i < 4; i++) play.bells(m, t + i * b / 2, 76 + y + [0, 3, 7, 12][i], .12, i % 2 ? .5 : -.5); } });
-section(P('then i turned'), P('and the gate slammed'), .36, [[57, 61, 64, 69]], [[[0, 81], [1, 85], [2, 88], [3, 93]]], { gain: 1.1 });
-const s0 = P('and the gate slammed'); play.pad(m, s0, [33, 39, 45, 51], P('floor one') - s0, .14, -.3);
-// three floors: faster every time
-const floors = [P('floor one'), P('floor two'), P('floor three'), P('floor four'), P('floor five'), P('so i stopped time')];
-[.34, .33, .33, .32, .31].forEach((w, i) => { section(floors[i], floors[i + 1], w, [A, D, A, E].map(c => up(c, i)), rise(fight, i), { gain: 1.1 }); play.pad(m, floors[i], up([45, 52, 57], i), floors[i + 1] - floors[i], .05); });
-// time stops: single ticks, then everything
-const z = floors[5], e = P('and i used everything'), sh = P('shadow moon'), le = P('legendary'), sw = P('one swing', 1);
-for (let t = z, i = 0; t < e; t += .25, i++) play.bells(m, t, i % 2 ? 88 : 93, .16, i % 2 ? .4 : -.4); play.pad(m, z, [45, 52, 59, 64], e - z, .08);
-play.pad(m, e, [45, 52, 57, 60, 64], sh - e, .1, 1.5); for (let t = e, i = 0; t < sh; t += .1, i++) { play.kick(m, t, .2 + .03 * i); play.pluck(m, t, 57 + i * 2, .2, i % 2 ? .5 : -.5); }
-section(sh, le, .3, [up(A, 2), up(D, 2), up(E, 2)], rise(fight, 2), { gain: 1.2 });
-const hero = [[[0, 81], [1, 85], [1.5, 88], [2, 93], [3, 88]], [[0, 90], [1, 86], [2, 90], [3, 93]], [[0, 88], [.5, 90], [1, 93], [2, 97], [3, 93]]], Hc = [[57, 61, 64, 69], [62, 66, 69, 74], [64, 68, 71, 76]];
-section(le, P('one swing'), .3, Hc, hero, { gain: 1.25 }); play.pad(m, P('one swing'), [57, 61, 64, 69], sw - P('one swing'), .1, 3);
-play.pad(m, sw + .05, [45, 57, 61, 64, 69, 76], P('the gate opened') - sw, .12); [93, 88, 85, 81, 76, 73, 69].forEach((n, i) => play.bells(m, P('and the king shattered') + .35 + i * .08, n, .16, i % 2 ? .6 : -.6));
-section(P('the gate opened'), P('but last night'), .38, Hc, hero, { gain: 1.1 });
-// last night: creepy
-const c0 = P('but last night'), c1 = P('floor six'); play.pad(m, c0, [36, 42, 48, 51], c1 - c0 + .1, .11, .05);
-for (let t = c0, i = 0; t < c1; t += .5, i++) { play.bells(m, t, [72, 78, 75, 71][i % 4], .16, i % 2 ? .6 : -.6, -.4); play.kick(m, t, .55); play.kick(m, t + .15, .35); }
-for (const [t, n] of [[c1, 26], [P('floor six', 1) + .1, 24]]) { play.bass(m, t, n + 12, 1.6, .9); play.pad(m, t, [n + 12, n + 18, n + 24], 1.7, .16, -.3); }
-m.echo(.3, .3, .28).reverb(.2).save(out('music'));
+// One dark song on one steady beat (kit in beat.mjs): sunny town, dungeon choir, four years of stolen powers, five floors, legendary drop, last night.
+const p0 = P('and i pulled'), p1 = P('a tiny wooden'), t0 = P('the whole town'), n0 = P("and here's"), n1 = P('but then i found'), y1 = P('year one'), tu = P('then i turned'), s0 = P('and the gate slammed'), e = P('and i used everything'), sh = P('shadow moon'), le = P('legendary'), sw = P('one swing', 1), king = P('and the king shattered'), home = P('the gate opened'), c0 = P('but last night'), c1 = P('floor six');
+const floors = ['floor one', 'floor two', 'floor three', 'floor four', 'floor five', 'so i stopped time'].map(x => P(x)), z = floors[5];
+const { bpm, beat } = tempo([[n0, 2], [y1, 3], [tu], ...floors.map(t => [t, 2]), [le, 4], [home, 2], [c0], [c1, 2]]), q = beat / 4;
+const { m, minor, major, part, at, drums, sub, riff, bells, call, hit, shine } = kit(LEN, beat);
+const snap = t => at(t) * q, key = (c, k) => c.map(n => n + k);
+
+// hammer day: sunny, then the big pull and a tiny disappointment
+part(0, p0, (t, s, bar) => shine(t, s, bar, .75, 0)); m.roll(snap(p0), (at(p1) - at(p0)) * q, beat, .32); m.rise(p0, p1 - p0, .22);
+[72, 71, 70, 69].forEach((n, i) => m.piano(snap(p1) + i * beat / 2, n - 12, .34, i * .2 - .3)); m.choir(p1 + .9, [45, 52, 57], t0 - p1 - .7, .05, 800);
+part(t0, n0, (t, s, bar) => { const c = minor[bar % 4]; if (riff[s] != null) m.saw(t, c[0] + riff[s], q * .8, .26, 500); if (s % 8 === 0) m.kick(t, .7); if (s % 8 === 4) m.snare(t, .28); if (s % 2 === 0) m.hat(t, .09); });
+// the dungeon: choir, slow deep bass, lonely piano
+hit(n0, 33, .75); part(n0, n1, (t, s, bar) => { const c = minor[bar % 4]; if (s === 0) { m.choir(t, c.slice(1), q * 16, .085, 900); m.sub(t, c[0], q * 11, .55); m.kick(t, .75); } if (s === 8) m.snare(t, .28); if (s === 10) m.kick(t, .5); if (s % 4 === 2) m.hat(t, .09); const n = bells[bar % 4][s]; if (n) m.piano(t, n + 12, .18, s % 4 ? .5 : -.5); });
+// the secret: ticking pick, build up
+part(n1, y1, (t, s, bar, i) => { m.pick(t, [57, 60, 64, 69, 72, 69, 64, 60][i % 8], .17, i % 2 ? .4 : -.4, 1200 + 30 * i); if (s % 4 === 0) m.hat(t, .12); if (s === 0) m.choir(t, minor[bar % 4].slice(1), q * 16, .04); }); m.rise(y1 - beat * 4, beat * 4, .3); m.roll(snap(y1) - beat * 2, beat * 2 - q, beat, .3);
+// four years: same groove, one layer more every year
+const years = ['year one', 'year two', 'year three', 'year four'].map(x => P(x)); years.forEach(t => m.crash(snap(t), .15));
+part(y1, tu, (t, s, bar) => { const c = minor[bar % 4], y = years.filter(x => snap(x) <= t + .001).length; drums(t, s, bar, { g: .8 + .05 * y, hats: .7 + .1 * y }); if (riff[s] != null) m.saw(t, c[0] + riff[s], q * .8, .27, 500 + 250 * y); if (y > 1) call(t, s, bar, .09 + .02 * y); if (y > 2 && s === 0) m.choir(t, c.slice(1), q * 16, .05, 1500); if (y > 3 && s % 2) m.pick(t, c[1 + (s >> 1) % 3] + 24, .1, s % 4 > 1 ? .5 : -.5); });
+// sixteen: one step of pride, then the gate falls
+m.choir(tu, [48, 55, 60, 64], s0 - tu, .07, 2200); part(tu, s0, (t, s) => { if (s % 4 === 0) m.kick(t, .7); if (s % 2 === 0) m.hat(t, .12); }); hit(P('and the gate slammed', 2), 31, .95); m.choir(s0, [45, 51, 57], floors[0] - s0, .08, 900); m.rise(s0 + .5, floors[0] - s0 - .5, .28);
+// five floors, every one has its own colour and hits harder
+const colour = [
+  (t, s, bar, c) => { drums(t, s, bar, { g: .95 }); if (riff[s] != null) m.saw(t, c[0] + riff[s], q * .8, .3, 900); call(t, s, bar, .13); },
+  (t, s, bar, c) => { drums(t, s, bar, { hard: true }); sub(t, s, c, .5); call(t, s, bar, .2); if (s % 4 === 2) m.lead(t, c[2] + 12, q * 1.6, .03, 2600); },
+  (t, s, bar, c, k) => { drums(t, s, bar, { g: 1 }); if (s % 4 !== 3) m.saw(t, c[0] + (s % 8 > 4 ? 12 : 0), q * .9, .32, 700); if (s === 0) m.choir(t, c.slice(1), q * 16, .07, 1400); call(t, s, bar, .14, k); },
+  (t, s, bar, c, k) => { if (s === 0 || s === 7 || s === 10) m.kick(t, .9); if (s === 8) m.snare(t, .5); m.hat(t, s % 2 ? .07 : .12); if (s === 0) m.sub(t, c[0], q * 12, .5); const n = bells[bar % 4][s]; if (n) { m.pick(t, n + k, .26, -.4); m.pick(t + q, n + k + 12, .14, .5); } if (s % 4 === 2) m.saw(t, c[0] + 13, q * .7, .16, 600); },
+  (t, s, bar, c, k) => { drums(t, s, bar, { hard: true, g: 1.05 }); sub(t, s, c, .55); call(t, s, bar, .17, k); if (s === 0) m.choir(t, c.slice(1), q * 16, .06, 1800); const l = [[69, 0, 6], [72, 6, 6], [76, 12, 4]].find(x => x[1] === s); if (l) m.lead(t, l[0] + k + [0, 0, 5, 4][bar % 4], q * l[2] * .95, .045); },
+], lift = [0, 0, 1, 1, 2];
+for (let f = 0; f < 5; f++) { hit(floors[f], 33 + lift[f], .7); part(floors[f], floors[f + 1], (t, s, bar) => colour[f](t, s, bar, key(minor[bar % 4], lift[f]), lift[f])); m.rise(floors[f + 1] - beat, beat, .2); }
+// time stops: clock ticks only, then everything at once
+part(z, e, (t, s, bar, i) => { if (i % 2 === 0) m.piano(t, i % 4 ? 88 : 93, .15, i % 4 ? .5 : -.5); }); m.choir(z, [47, 54, 59, 64], e - z, .07, 900);
+m.rise(e, sh - e, .34); m.roll(snap(e), (at(sh) - at(e)) * q, beat, .32); ['shadow moon', 'moon thunder', 'thunder legendary'].forEach((x, i) => { const t = P(x); hit(t, 33 + 2 * i, .7); m.choir(t, key([57, 60, 64], 2 * i), .6, .08, 1800); });
+hit(le, 36); part(le, sw - .5, (t, s, bar) => shine(t, s, bar)); m.rise(sw - .6, .6, .3); hit(sw, 33, .95); m.choir(sw, [48, 55, 60, 64, 67], home - sw, .08, 2000); [96, 91, 88, 84, 79, 76, 72].forEach((n, i) => m.piano(king + .35 + i * .08, n, .2, i % 2 ? .6 : -.6)); m.roll(snap(home) - beat * 2, beat * 2, beat, .24);
+// home with every power
+m.crash(snap(home), .2); part(home, c0, (t, s, bar) => shine(t, s, bar, .9, .04));
+// last night
+m.choir(c0, [33, 45, 51, 57], c1 - c0 + .2, .085, 700); m.rise(c1 - 1.4, 1.4, .3); part(c0, c1, (t, s, bar, i) => { if (s % 8 === 0) m.kick(t, .8); if (s % 8 === 2) m.kick(t, .5); if (s % 4 === 0) m.piano(t, [81, 80, 76, 75][(i >> 2) % 4], .16, i % 8 ? .5 : -.5); });
+hit(c1, 33, .9); hit(P('floor six', 1) + .1, 28, .95); m.choir(c1, [45, 51, 57, 60], LEN - c1, .09, 1500);
+m.mix(beat).save(out('music'));
 
 // ---------- effects ----------
 const s = new Track(LEN);

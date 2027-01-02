@@ -1,7 +1,7 @@
 // The track and effects for "shadow", timed from the narration.
 import { readFileSync } from 'node:fs';
 import { Track, fx } from './synth.mjs';
-import { Song, tempo } from './beat.mjs';
+import { kit, tempo } from './beat.mjs';
 const words = JSON.parse(readFileSync(new URL('../web/film/shadow.words.json', import.meta.url)));
 const list = words.map(w => w.text.toLowerCase().replace(/[^a-z']/g, ''));
 const P = (s, k = 0) => { const q = s.split(' '), i = list.findIndex((_, i) => q.every((w, j) => list[i + j] === w)); if (i < 0) throw new Error('Not in the script: ' + s); return words[i + k].start - .04; };
@@ -10,20 +10,8 @@ const LEN = Math.ceil((words.at(-1).end + 1.5) * 30) / 30, out = n => new URL(`.
 // ---------- music ----------
 // One dark song in A minor on one steady beat (kit in beat.mjs): heist, falling, drop, duel, sunrise, lonely piano, way home, floor seven.
 const o0 = P('and he opened'), j0 = P('so i jumped'), w0 = P('the shadow world'), m0 = P('and mine had'), f0 = P('fire i ran'), b0 = P('but he forgot'), g0 = P('i bonked a ghost'), n0 = P('now it was'), bo = P('boom but'), ev = P('but every time'), bi = P('bigger and'), r0 = P('then i remembered'), cl = P('so i climbed'), su = P('the sun sun', 1), sp = P('sun power'), wh = P('and then he whispered'), wa = P('and we walked'), de = P('but deep below'), se = P('floor seven');
-const { bpm, beat } = tempo([[w0, 2], [f0, 4], [g0, 2], [n0, 2], [bo, 2], [sp, 4], [wa, 2], [se, 2]]), q = beat / 4, at = t => Math.round(t / q);
-const m = new Song(LEN), minor = [[45, 57, 60, 64], [41, 53, 57, 60], [38, 50, 53, 57], [40, 52, 56, 59]], major = [[36, 48, 52, 55], [43, 55, 59, 62], [45, 57, 60, 64], [41, 53, 57, 60]];
-// runs fn(time, step, bar) on every sixteenth note of a part
-const part = (a, b, fn) => { for (let i = at(a), s = 0; i < at(b); i++, s++) fn(i * q, s % 16, s >> 4, s); };
-const KICK = [0, 6, 10], HARD = [0, 3, 6, 10, 11];
-const drums = (t, s, bar, { g = 1, hard = false, hats = 1 } = {}) => {
-  if ((hard ? HARD : KICK).includes(s)) m.kick(t, .85 * g); if (s === 4 || s === 12) m.snare(t, .46 * g);
-  if (hats && s % 2 === 0) m.hat(t, (s % 4 ? .15 : .1) * hats, s === 14); if (hats && bar % 2 && s > 12) { m.hat(t, .1 * hats, false, -.4); m.hat(t + q / 2, .08 * hats, false, .4); }
-};
-const sub = (t, s, c, g = .5) => { if (s === 0) m.sub(t, c[0], q * 5.6, g); if (s === 6) m.sub(t, c[0], q * 3.6, g * .9); if (s === 10) m.sub(t, c[0], q * 5.6, g, c[0] + (s === 10 ? -5 : 0)); };
-const riff = [0, , 0, 12, , 0, , 10, 0, , 0, 7, , 3, 5, ,];
-const bells = [[69, , , 72, , , 76, , 75, , 72, , 69, , , ,], [65, , , 69, , , 72, , 71, , 69, , 65, , 69, ,], [74, , , 72, , , 69, , 65, , 69, , 74, , , ,], [76, , , 74, , , 71, , 68, , 71, , 76, , 80, ,]];
-const call = (t, s, bar, g = .17, k = 0) => { const n = bells[bar % 4][s]; if (n) m.bell(t, n + k, g, s % 4 ? .25 : -.25); };
-const hit = (x, n = 33, g = .8) => { const t = at(x) * q; m.kick(t, 1); m.sub(t, n, 1.3, g); m.crash(t, .26); };
+const { bpm, beat } = tempo([[w0, 2], [f0, 4], [g0, 2], [n0, 2], [bo, 2], [sp, 4], [wa, 2], [se, 2]]), q = beat / 4;
+const { m, minor, major, part, at, drums, sub, riff, bells, call, hit, sun, shine } = kit(LEN, beat);
 
 // the theft: sneaky bass riff, straight in
 m.crash(0, .2); part(0, o0, (t, s, bar) => { const c = minor[bar % 4]; drums(t, s, bar, { g: .85 }); if (riff[s] != null) m.saw(t, c[0] + riff[s], q * .8, .3, 700); if (bar) call(t, s, bar, .11); if (s === 0) m.choir(t, c.slice(1), q * 16, .03); });
@@ -49,8 +37,6 @@ hit(bo, 33, .9); part(ev, bi, (t, s) => { if (s % 8 === 0) { m.kick(t, .9); m.su
 part(r0, cl, (t, s, bar, i) => { if (i % 2 === 0) m.piano(t, [57, 60, 64, 69, 72, 76, 81, 84][(i >> 1) % 8], .22, i % 4 ? .4 : -.4); if (s === 0) m.choir(t, [53, 57, 60], q * 16, .05); }); [0, 4, 7].forEach((n, i) => m.piano(P('light so') + i * .05, 84 + n, .22, i * .4 - .4));
 m.rise(cl, su - cl, .34); m.roll(cl, (at(su) - at(cl) - 2) * q, beat, .3); part(cl, su, (t, s, bar, i) => { const k = i / (at(su) - at(cl)); if (s % 4 === 0) m.kick(t, .7); m.pick(t, 55 + [0, 4, 7, 12][i % 4] + [0, 2, 4, 5][Math.floor(k * 4)], .15, i % 2 ? .5 : -.5, 800 + 3500 * k); });
 hit(su, 36, .7); m.choir(su, [48, 55, 60, 64, 67], sp - su + .2, .08, 2200);
-const sun = [[[72, 0, 3], [76, 3, 3], [79, 6, 6], [76, 12, 4]], [[74, 0, 3], [79, 3, 3], [83, 6, 6], [79, 12, 4]], [[76, 0, 3], [81, 3, 3], [84, 6, 6], [83, 12, 4]], [[81, 0, 6], [79, 6, 4], [77, 10, 6]]];
-const shine = (t, s, bar, g = 1, lead = .06) => { const c = major[bar % 4]; drums(t, s, bar, { g }); sub(t, s, c, .48 * g); if (s === 0) m.choir(t, c.slice(1).map(n => n + 12), q * 16, .05 * g, 2600); const l = sun[bar % 4].find(x => x[1] === s); if (l) lead ? m.lead(t, l[0], q * l[2] * .95, lead) : m.piano(t, l[0], .3); if (s % 2 === 0) m.pick(t, c[1 + (s >> 1) % 3] + 24, .09 * g, s % 4 ? .5 : -.5); };
 hit(sp, 36); part(sp, wh, (t, s, bar) => shine(t, s, bar));
 // the lonely shadow: the sun tune again, slow, only piano and choir
 part(wh, wa, (t, s, bar) => { const c = [major[2], major[3], major[0], major[1]][bar % 4]; if (s === 0) { m.choir(t, c.slice(1), q * 16, .05, 800); m.piano(t, c[1] - 12, .2); } if (s % 4 === 2) m.piano(t, c[1 + (s >> 2) % 3] + 12, .13, .3); const l = sun[(bar + 2) % 4].find(x => x[1] === s); if (l) m.piano(t, l[0], .25, -.2); });
