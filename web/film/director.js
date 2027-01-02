@@ -61,7 +61,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
       (c.left ? a.handL : a.hand).localToWorld(V.set(0, -.12, 0));
       o.quaternion.setFromEuler(E.set(...(c.rot ?? [0, 0, 0]))).premultiply(Q.setFromEuler(E.set(0, m.ry, 0)));
       if (c.swing) o.quaternion.copy(a.hand.getWorldQuaternion(new THREE.Quaternion())).multiply(new THREE.Quaternion().setFromEuler(E.set(c.swing === true ? 2.35 : c.swing, 0, 0)));
-      o.scale.setScalar(c.s * m.s); o.position.copy(V); if (c.lift) o.position.add(W.set(...c.lift));
+      o.userData.now = { name: h.name, born: h.born }; o.scale.setScalar(c.s * m.s); o.position.copy(V); if (c.lift) o.position.add(W.set(...c.lift));
     }
   }
 
@@ -70,9 +70,9 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
   const drop = new THREE.IcosahedronGeometry(1, 2), pools = {
     glow: pool(drop, Object.assign(new THREE.MeshBasicMaterial({ toneMapped: false }), { onBeforeCompile: s => {      // soft shading so blobs look round
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 nn;').replace('#include <begin_vertex>', '#include <begin_vertex>\nnn = normalize(normalMatrix * mat3(instanceMatrix) * normal);');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 nn;').replace('#include <opaque_fragment>', 'vec3 q = normalize(nn); outgoingLight *= .42 + .42 * (q.y * .5 + .5) + .3 * max(0., dot(q, normalize(vec3(-.4, .6, .7)))); outgoingLight += diffuseColor.rgb * .25 * pow(1. - abs(q.z), 2.) + .35 * smoothstep(.93, .97, dot(q, normalize(vec3(-.4, .6, .7))));\n#include <opaque_fragment>'); } }), 500, false),
-    puff: pool(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshStandardMaterial({ roughness: .95 }), 400, true),
-    chunk: pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .6 }), 260, true),
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 nn;').replace('#include <opaque_fragment>', 'vec3 q = normalize(nn); outgoingLight *= .42 + .42 * (q.y * .5 + .5) + .3 * max(0., dot(q, normalize(vec3(-.4, .6, .7)))); outgoingLight += diffuseColor.rgb * .25 * pow(1. - abs(q.z), 2.) + .35 * smoothstep(.93, .97, dot(q, normalize(vec3(-.4, .6, .7))));\n#include <opaque_fragment>'); } }), 900, false),
+    puff: pool(new THREE.IcosahedronGeometry(1, 3), new THREE.MeshStandardMaterial({ roughness: .95 }), 520, true),
+    chunk: pool(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .6 }), 420, true),
   };
   const M = new THREE.Matrix4(), S = new THREE.Vector3(), C = new THREE.Color(), colors = {};
   const put = (p, x, y, z, s, color, gain, rot) => {
@@ -84,7 +84,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
   const extra = (geo, n, mat) => Array.from({ length: n }, () => { const o = new THREE.Mesh(geo, mat()); o.visible = false; o.renderOrder = 5; scene.add(o); return o; });
   const ringGeo = new THREE.RingGeometry(.86, 1, 64), beamGeo = new THREE.CylinderGeometry(1, 1, 1, 40, 1, true).translate(0, .5, 0);
   { const g = beamGeo, n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.fill(1 - g.attributes.position.getY(i), i * 3, i * 3 + 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
-  const rings = extra(ringGeo, 6, clear), beams = extra(beamGeo, 4, () => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, blending: THREE.AdditiveBlending, uniforms: { color: { value: new THREE.Color() }, a: { value: 1 } },
+  const rings = extra(ringGeo, 9, clear), beams = extra(beamGeo, 4, () => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, blending: THREE.AdditiveBlending, uniforms: { color: { value: new THREE.Color() }, a: { value: 1 } },
     vertexShader: 'varying vec3 n, v; varying float h; void main(){ h = position.y; vec4 p = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = -normalize(p.xyz); gl_Position = projectionMatrix * p; }',
     fragmentShader: 'uniform vec3 color; uniform float a; varying vec3 n, v; varying float h; void main(){ float k = pow(abs(dot(normalize(n), normalize(v))), 2.2); gl_FragColor = vec4(color * k * a * pow(1. - h, 1.6), 1.); }' }); m.color = m.uniforms.color.value; return m; });
   let ringN = 0, beamN = 0, propN = {};
@@ -106,6 +106,8 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
     each: (n, f) => { for (let i = 0; i < n; i++) f(i, k => rand(i * 17.3 + k * 5.1 + 1)); },
     camera,
     // where the head of a held hammer is: person number, hammer name, studs above the grip
+    // every hammer seen right now: [{ name, born, at: centre of its head, s }]
+    held: () => cur.actors.flatMap(a => a.group.visible ? Object.values(a.held).filter(o => o.visible).map(o => ({ ...o.userData.now, s: o.scale.x, at: new THREE.Vector3(0, 2.7, 0).applyMatrix4(o.matrixWorld.compose(o.position, o.quaternion, o.scale)).toArray() })) : []),
     tip: (i, name, h) => { const o = cur.actors[i].held[name]; return new THREE.Vector3(0, h, 0).applyMatrix4(o.matrixWorld.compose(o.position, o.quaternion, o.scale)).toArray(); },
   };
 
@@ -147,7 +149,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
       camera.fov = a[3] + (b[3] - a[3]) * e; camera.updateProjectionMatrix(); camera.up.set((cur.roll ?? 0) + sh * .04 * Math.sin(t * 57), 1, 0);
       camera.lookAt(look.set(...mix(2))); camera.updateMatrixWorld();
       cur.people.forEach((p, j) => pose(cur.actors[j], p, u));
-      cur.fx?.(u, T);
+      cur.fx?.(u, T); api.onAfter?.(u, T);
       for (const p of Object.values(pools)) { p.m.count = p.n; p.m.instanceMatrix.needsUpdate = true; p.m.instanceColor.needsUpdate = true; }
       for (const rk of cur.ranks) { const g = title(rk), q = u - (rk.t ?? .1); if (u >= (rk.until ?? 1e9)) continue; const D = 3, H = Math.tan(camera.fov * Math.PI / 360) * D; g.visible = q > 0; g.userData.set(q);
         g.quaternion.copy(camera.quaternion); g.scale.setScalar(H / 2.9 * Math.min(1, rk.fit ?? 1)); g.position.set(0, H * (rk.y ?? .66), -D).applyMatrix4(camera.matrixWorld); g.rotateZ(-.03); g.rotateX(.1); }

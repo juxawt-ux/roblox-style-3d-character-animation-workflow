@@ -24,3 +24,8 @@ The ElevenLabs connector must be on; if it is missing, say so.
 
 ## Saving
 Commit and push sources to `main`. Never commit keys, `.env` files, packages, rendered frames or videos; the repository is public.
+
+## Hammer series rules (from the user)
+- One hammer per power: after he steals a power the hammer looks like that power and nothing else. He never uses two at once; to use another he switches hammers.
+- Every floor's monsters must look dangerous and detailed, like the Frost King. Dungeon entrance: huge and frightening.
+- New models can be checked with `npm run film -- gallery --stills 0,1,2`.

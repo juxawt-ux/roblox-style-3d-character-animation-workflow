@@ -120,15 +120,15 @@ for s in (-1, 1): tube(m, "#1f1216", [(s * 1.25, 0, 2.5), (s * 1.8, 0, 2.55), (s
 done(m, "HamInferno")
 
 # ---- earth: a boulder with grass and green crystals ----
-m = Model(); rnd = random.Random(6); grip(m, "#6b4a2a", 1.8, .2, band="Glow#7be05a", wrap="#3f6a2a"); m.ball("#857a6a", (0, 0, 2.6), 1.15, (1.35, .95, .9), sub=2, noise=.2, seed=3)
+m = Model(); rnd = random.Random(6); grip(m, "#6b4a2a", 1.8, .2, band="Glow#ffc83a", wrap="#3f6a2a"); m.ball("#857a6a", (0, 0, 2.6), 1.15, (1.35, .95, .9), sub=2, noise=.2, seed=3)
 for i in range(13): a = i * 2.4; h = -.7 + 1.2 * i / 12; q = math.sqrt(max(.1, 1 - h * h)); m.ball(("#9a8f7c", "#6f6557", "#857a6a")[i % 3], (1.3 * q * cos(a), .85 * q * sin(a), 2.55 + .85 * h), .36, sub=1, noise=.2, seed=i)
 m.ball("#5fbe3a", (0, 0, 3.3), 1.0, (1.25, .85, .32), sub=3, noise=.08, seed=1)
 for i in range(12): a = i * TAU / 12; m.cyl("#4fa82f", (1.15 * cos(a), .76 * sin(a), 3.1), .16, .5, r2=.02, n=6, rot=(PI, 0, 0))
-for x, t, h in ((-1.3, -.9, 1.2), (1.3, .9, 1.2), (-.95, -.45, 1.0), (.95, .45, 1.0), (0, 0, 1.25)): spike(m, "Glow#7be05a", (x * .8, 0, 3.0), (sin(t), 0, cos(t)), .24, h + .5, 6, .04)
+for x, t, h in ((-1.3, -.9, 1.2), (1.3, .9, 1.2), (-.95, -.45, 1.0), (.95, .45, 1.0), (0, 0, 1.25)): spike(m, "Glow#ffc83a", (x * .8, 0, 3.0), (sin(t), 0, cos(t)), .24, h + .5, 6, .04)
 done(m, "HamEarth", sharp=25)
 
 # ---- poison: a green flask with spider fangs ----
-m = Model(); grip(m, "#2c1a3c", 1.8, band="Glow#a6ff3a", wrap="#5a2f7a"); m.ball("Glow#6fd01a", (0, 0, 2.6), .95, (1.25, 1, .95), sub=4)
+m = Model(); grip(m, "#2c1a3c", 1.8, band="Glow#a6ff3a", wrap="#5a2f7a"); m.ball("Glow#3c860a", (0, 0, 2.6), .95, (1.25, 1, .95), sub=4)
 for s in (-1, 1):
     m.torus("#2c1a3c", (s * .55, 0, 2.6), .9, .13, 26, 8, rot=(0, PI / 2, 0)); m.ball("#2c1a3c", (s * 1.2, 0, 2.6), .5, (.7, 1, 1), sub=3)
     for y in (-.35, .35): tube(m, "#e9ffd0", [(s * 1.35, y, 2.75), (s * 1.95, y, 2.75), (s * 2.25, y, 2.3), (s * 2.1, y, 1.8)], .2, .01)
@@ -183,7 +183,7 @@ for p in ((.9, 1.7), (2.9, 2.1), (3.1, .1), (1.95, -.75)): tube(m, "#2a0d10", [(
 spike(m, "#ffe9c0", (.9, 0, 1.65), (.1, 0, 1), .1, .5, 6); done(m, "ImpWing")
 
 # the spider: body, and one leg that the shot places eight times (hip at the origin, leg along +x)
-P1, P2, GR = "#2a1838", "#40245a", "Glow#9dff2e"; rnd = random.Random(4)
+P1, P2, GR = "#40265a", "#673a92", "Glow#9dff2e"; rnd = random.Random(4)
 m = Model(); m.ball(P1, (0, 2.9, .9), 2.6, (1, 1.2, .95), sub=4); m.ball(P2, (0, -.3, 0), 1.6, (1.05, 1.1, .8), sub=4); m.ball(P1, (0, -1.9, .05), 1.15, (1.1, .9, .9), sub=4)
 for i in range(60): a = i * 2.4; h = -.2 + 1.15 * i / 60; q = math.sqrt(max(0, 1 - h * h)); d = (q * cos(a), q * sin(a), h); spike(m, P2, (2.5 * d[0], 2.9 + 3.0 * d[1], .9 + 2.4 * d[2]), d, .13, .75, 5)
 m.ball(GR, (0, 2.9, 2.75), .75, (1, 1.2, .9), sub=3)                 # a glowing skull on its back
@@ -205,7 +205,7 @@ for k in range(7):
         for r in (2, 3.6, 5.2, 6.8, 8.3): M = (r * .9 * cos((a + b) / 2), .1, r * .9 * sin((a + b) / 2)); tube(m, W, [(r * cos(a), 0, r * sin(a)), M, (r * cos(b), 0, r * sin(b))], .05, .05, 5)
 done(m, "Web"); m = Model(); rnd = random.Random(8)                   # rock teeth for the earth floor
 for i in range(7): a = i * .9; spike(m, ("#7a6a52", "#64563f", "#8d7c60")[i % 3], (1.5 * cos(a) * (i > 0), 1.3 * sin(a) * (i > 0), -.2), (.25 * cos(a), .25 * sin(a), 1), 1.1 - .08 * i, 5.5 - .5 * i, 7, .1)
-for x, h in ((-1.6, 2.2), (1.7, 1.8)): spike(m, "Glow#7be05a", (x, -1.1, 0), (x * .2, -.3, 1), .4, h, 6, .05)
+for x, h in ((-1.6, 2.2), (1.7, 1.8)): spike(m, "Glow#ffc83a", (x, -1.1, 0), (x * .2, -.3, 1), .4, h, 6, .05)
 done(m, "RockTeeth", sharp=25)
 
 # ======== the entrance: a skull the size of a house, you walk in through its mouth ========

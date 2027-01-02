@@ -14,7 +14,7 @@ export const shorts = [
     water: '#4fc3ff', fire: '#ff8a2a', lava: '#ff5a1f', wooden: '#d9a066', laughed: '#ff7ab8', sixteen: '#c77bff', dungeon: '#c77bff', monsters: '#ff4a5a', twelve: '#ffffff', years: '#ffd23a', secret: '#ffd23a', steals: '#ffd23a',
     bonk: '#ffffff', bonked: '#ffffff', storm: '#8fb4ff', lightning: '#ffe14a', swamp: '#9fce5a', mud: '#d08a4a', moon: '#9fbaff', shadow: '#c77bff', tornado: '#dff2ff', wind: '#dff2ff', magnet: '#ff5a5a', metal: '#d5dbe8', cactus: '#7be05a', spikes: '#7be05a',
     clock: '#7be8ff', time: '#7be8ff', snoring: '#ff8fd0', sonic: '#ff8fd0', boom: '#ff8fd0', slimes: '#4fc3ff', imps: '#ff8a2a', ice: '#bfeaff', frost: '#bfeaff', king: '#ffd23a', froze: '#bfeaff', everything: '#ffd23a', thunder: '#ffe14a', legendary: '#ffd23a',
-    shattered: '#bfeaff', slammed: '#ff4a5a', cried: '#8fdcff', four: '#c77bff' } },
+    shattered: '#bfeaff', slammed: '#ff4a5a', cried: '#8fdcff', six: '#c77bff', earth: '#ffc14a', golems: '#ffc14a', stuck: '#d08a4a', poison: '#a6ff3a', spider: '#c77bff', popped: '#a6ff3a', fried: '#ffe14a', gone: '#dff2ff' } },
   { id: 'huss', seconds: Math.ceil((huss.at(-1).end + 1.4) * 30) / 30, words: huss, strong: {
     huss: '#3ddc5a', dollar: '#3ddc5a', gold: '#ffd23a', broke: '#ff5a4a', shy: '#ff7ab8', raining: '#3ddc5a', money: '#3ddc5a', bank: '#8fb8ff',
     costs: '#ff3b2f', richest: '#ffd23a', pizza: '#ffb02e', oh: '#ff3b2f', no: '#ff3b2f' } },

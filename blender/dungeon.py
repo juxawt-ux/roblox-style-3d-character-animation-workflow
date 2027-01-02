@@ -15,7 +15,7 @@ PI = math.pi
 THEMES = {"Water": (("#2f7f8f", "#3a93a0", "#276d80"), "#1f5a6b", "#8fe8ff", "Glow#39e0ff"),
           "Fire": (("#4a3440", "#5a3e48", "#3d2b36"), "#2b1e28", "#8a5a4a", "Glow#ff8a1f"),
           "Ice": (("#9fd0f0", "#b8e0f8", "#86bfe6"), "#5f9fd0", "#f2fbff", "Glow#9fefff"),
-          "Earth": (("#7a6a52", "#8d7c60", "#64563f"), "#40362a", "#5f9a3a", "Glow#9bff5a"),
+          "Earth": (("#7a6a52", "#8d7c60", "#64563f"), "#40362a", "#5f9a3a", "Glow#ffb83a"),
           "Poison": (("#3a2a4c", "#4a3560", "#2e2140"), "#1c1228", "#6a4a86", "Glow#9dff2e"),
           "Cave": (("#6a6480", "#77708e", "#5c5672"), "#3d3850", "#9a94b0", "Glow#b45cff")}
 for name, (bricks, mortar, trim, glow) in THEMES.items():
