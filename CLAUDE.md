@@ -29,5 +29,5 @@ Commit and push sources to `main`. Never commit keys, `.env` files, packages, re
 - One hammer per power: after he steals a power the hammer looks like that power and nothing else. He never uses two at once; to use another he switches hammers.
 - Every floor's monsters must look dangerous and detailed, like the Frost King. Dungeon entrance: huge and frightening.
 - New models can be checked with `npm run film -- gallery --stills 0,1,2`.
-- Parts so far: `dungeon` (floors 1-5), `shadow` (floor 6, his shadow becomes a friend, ends on the eye of floor 7). Part 3 starts there.
+- Parts so far: `dungeon` (floors 1-5), `shadow` (floor 6, his shadow becomes a friend, ends happily with THE END). The user wants the series to end with part 2: no part 3, no further floors.
 - Music: the user did not like the bouncy town groove in the dungeon. Use the dark modern beat kit `audio/beat.mjs` (one steady tempo, real drops), as in `audio/shadow.mjs`, for dungeon and fight stories.

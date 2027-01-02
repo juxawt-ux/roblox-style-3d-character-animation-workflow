@@ -5,12 +5,12 @@ import { kit, tempo } from './beat.mjs';
 const words = JSON.parse(readFileSync(new URL('../web/film/shadow.words.json', import.meta.url)));
 const list = words.map(w => w.text.toLowerCase().replace(/[^a-z']/g, ''));
 const P = (s, k = 0) => { const q = s.split(' '), i = list.findIndex((_, i) => q.every((w, j) => list[i + j] === w)); if (i < 0) throw new Error('Not in the script: ' + s); return words[i + k].start - .04; };
-const LEN = Math.ceil((words.at(-1).end + 1.5) * 30) / 30, out = n => new URL(`../public/shadow-${n}.wav`, import.meta.url);
+const LEN = Math.ceil((words.at(-1).end + 3.4) * 30) / 30, out = n => new URL(`../public/shadow-${n}.wav`, import.meta.url);
 
 // ---------- music ----------
-// One dark song in A minor on one steady beat (kit in beat.mjs): heist, falling, drop, duel, sunrise, lonely piano, way home, floor seven.
-const o0 = P('and he opened'), j0 = P('so i jumped'), w0 = P('the shadow world'), m0 = P('and mine had'), f0 = P('fire i ran'), b0 = P('but he forgot'), g0 = P('i bonked a ghost'), n0 = P('now it was'), bo = P('boom but'), ev = P('but every time'), bi = P('bigger and'), r0 = P('then i remembered'), cl = P('so i climbed'), su = P('the sun sun', 1), sp = P('sun power'), wh = P('and then he whispered'), wa = P('and we walked'), de = P('but deep below'), se = P('floor seven');
-const { bpm, beat } = tempo([[w0, 2], [f0, 4], [g0, 2], [n0, 2], [bo, 2], [sp, 4], [wa, 2], [se, 2]]), q = beat / 4;
+// One dark song in A minor on one steady beat (kit in beat.mjs): heist, falling, drop, duel, sunrise, lonely piano, way home, the end.
+const o0 = P('and he opened'), j0 = P('so i jumped'), w0 = P('the shadow world'), m0 = P('and mine had'), f0 = P('fire i ran'), b0 = P('but he forgot'), g0 = P('i bonked a ghost'), n0 = P('now it was'), bo = P('boom but'), ev = P('but every time'), bi = P('bigger and'), r0 = P('then i remembered'), cl = P('so i climbed'), su = P('the sun sun', 1), sp = P('sun power'), wh = P('and then he whispered'), wa = P('and we walked'), en = words.at(-1).end + .4;
+const { bpm, beat } = tempo([[w0, 2], [f0, 4], [g0, 2], [n0, 2], [bo, 2], [sp, 4], [wa, 2], [64.56, 2]]), q = beat / 4;
 const { m, minor, major, part, at, drums, sub, riff, bells, call, hit, sun, shine } = kit(LEN, beat);
 
 // the theft: sneaky bass riff, straight in
@@ -41,10 +41,10 @@ hit(sp, 36); part(sp, wh, (t, s, bar) => shine(t, s, bar));
 // the lonely shadow: the sun tune again, slow, only piano and choir
 part(wh, wa, (t, s, bar) => { const c = [major[2], major[3], major[0], major[1]][bar % 4]; if (s === 0) { m.choir(t, c.slice(1), q * 16, .05, 800); m.piano(t, c[1] - 12, .2); } if (s % 4 === 2) m.piano(t, c[1 + (s >> 2) % 3] + 12, .13, .3); const l = sun[(bar + 2) % 4].find(x => x[1] === s); if (l) m.piano(t, l[0], .25, -.2); });
 // going home together, warm and relaxed
-m.crash(at(wa) * q, .16); part(wa, de, (t, s, bar) => shine(t, s, bar, .8, 0));
-// floor seven
-m.choir(de, [33, 45, 51, 57], se - de + .2, .085, 700); m.rise(se - 1.6, 1.6, .3); part(de, se, (t, s, bar, i) => { if (s % 8 === 0) m.kick(t, .8); if (s % 8 === 2) m.kick(t, .5); if (s % 4 === 0) m.piano(t, [81, 80, 76, 75][(i >> 2) % 4], .16, i % 8 ? .5 : -.5); });
-hit(se, 33, .9); hit(P('floor seven', 1) + .1, 28, .95); m.choir(se, [45, 51, 57, 60], LEN - se, .09, 1500);
+m.crash(at(wa) * q, .16); part(wa, en, (t, s, bar) => shine(t, s, bar, .8, 0));
+// the end: one last proud bar, then a long warm chord
+const la = at(en) * q + beat * 4; m.crash(at(en) * q, .22); part(en, la, (t, s) => { const c = major[s < 8 ? 3 : 1], l = [[81, 0, 4], [83, 4, 4], [84, 8, 4], [86, 12, 2], [88, 14, 2]].find(x => x[1] === s); if (s % 4 === 0) m.kick(t, .85); if (s % 8 === 4) m.snare(t, .4); if (s % 2 === 0) m.hat(t, .12); if (s % 8 === 0) { m.sub(t, c[0], q * 7.5, .5); m.choir(t, c.slice(1).map(n => n + 12), q * 8, .06, 2600); } if (l) m.lead(t, l[0], q * l[2] * .95, .05); if (s > 11) m.snare(t, .3); });
+hit(la, 36, .85); m.choir(la, [48, 55, 60, 64, 67, 72], LEN - la, .09, 2400); [72, 76, 79, 84, 88, 91].forEach((n, i) => m.piano(la + i * .07, n, .24, i % 2 ? .5 : -.5));
 m.mix(beat).save(out('music'));
 
 // ---------- effects ----------
@@ -78,7 +78,6 @@ bonk(su, 1.2); boom(su, 1.6); ice(su + .03, 16); fx.bell(s, su, { gain: .9, pitc
 const fe = P('the giant shadow fell', 3); fx.slide(s, P('the giant shadow fell'), { dur: fe - P('the giant shadow fell') + .3, gain: .28, from: 700, to: 90 }); boom(fe + .34, 1.5); fx.whoosh(s, fe + .34, { dur: .9, gain: .6, from: 900, to: 200, peak: .1 });
 for (let i = 0; i < 5; i++) fx.pop(s, P('i just wanted') + .2 + i * .22, { gain: .16, pitch: 2 + .2 * (i % 2) }); fx.slide(s, P('he was lonely', 2), { dur: .6, gain: .14, from: 700, to: 380 }); const gi = P('i gave him', 4); fx.whoosh(s, gi - .15, { dur: .3, gain: .5, from: 500, to: 2400 }); fx.pop(s, gi + .12, { gain: .7, pitch: 1.3 }); fx.bell(s, gi + .14, { gain: .6, pitch: 1.5 }); fx.bell(s, gi + .26, { gain: .5, pitch: 2 });
 for (let i = 0; i < 12; i++) fx.pop(s, wa + .1 + i * .13, { gain: .22, pitch: .8 + .2 * (i % 4), pan: i % 2 ? .5 : -.5 }); [P('two hammers'), P('one team')].forEach((t, i) => { fx.bell(s, t + .08, { gain: .6, pitch: 1.2 + .3 * i }); fx.thump(s, t + .08, { gain: .6 }); }); fx.boing(s, P('hugged us'), { gain: .35, pitch: .9 }); for (let i = 0; i < 6; i++) fx.pop(s, P('hugged us') + .1 + i * .12, { gain: .22, pitch: 1.5 + .2 * (i % 3) });
-fx.slide(s, de, { dur: 1.3, gain: .32, from: 40, to: 85 }); for (let i = 0; i < 16; i++) fx.clack(s, de + .3 + i * .06, { gain: .25 + .01 * i, pan: Math.sin(i * 3) * .6 }); const ey = P('something opened', 1); for (let i = 0; i < 7; i++) fx.pop(s, ey + i * .06, { gain: .4, pitch: .35 + .05 * i, pan: i % 2 ? .4 : -.4 }); fx.slide(s, ey, { dur: .7, gain: .3, from: 60, to: 240 }); boom(ey + .5, 1.1); growl(ey + .6, 1);
-boom(se, 1.2); boom(P('floor seven', 1) + .1, 1.4); fx.bell(s, words.at(-1).end + .35, { gain: .5, pitch: .5 });
+[.25, .75, 1.25, 1.75, 2.2].forEach((t, i) => { fx.slide(s, en + t - .35, { dur: .35, gain: .1, from: 500, to: 1700 }); boom(en + t, .5); for (let k = 0; k < 7; k++) fx.clack(s, en + t + .12 + k * .05, { gain: .16, pan: Math.sin(k * 3 + i) * .8 }); }); fx.bell(s, en + .15, { gain: .6, pitch: 1.5 });
 s.reverb(.12).save(out('sfx'));
 console.log('music and sfx saved,', LEN.toFixed(2), 's, beat', bpm.toFixed(1));
