@@ -56,7 +56,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
     a.mixer.update(0); if ((a.slept = !!p.asleep)) eyes.forEach(e => e.scale.set(1.15, .14, 1));
     a.group.updateMatrixWorld(true);
     for (const h of [p.hold ?? []].flat()) {
-      const o = a.held[h.name] ??= hammer(h.name), c = { s: 1, show: true, ...h, ...h.move?.(u) };
+      const key = h.key ?? h.name, o = a.held[key] ??= hammer(h.name), c = { s: 1, show: true, ...h, ...h.move?.(u) };
       o.visible = c.show; if (!c.show) continue;
       (c.left ? a.handL : a.hand).localToWorld(V.set(0, -.12, 0));
       o.quaternion.setFromEuler(E.set(...(c.rot ?? [0, 0, 0]))).premultiply(Q.setFromEuler(E.set(0, m.ry, 0)));

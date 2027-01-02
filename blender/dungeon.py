@@ -15,6 +15,8 @@ PI = math.pi
 THEMES = {"Water": (("#2f7f8f", "#3a93a0", "#276d80"), "#1f5a6b", "#8fe8ff", "Glow#39e0ff"),
           "Fire": (("#4a3440", "#5a3e48", "#3d2b36"), "#2b1e28", "#8a5a4a", "Glow#ff8a1f"),
           "Ice": (("#9fd0f0", "#b8e0f8", "#86bfe6"), "#5f9fd0", "#f2fbff", "Glow#9fefff"),
+          "Earth": (("#7a6a52", "#8d7c60", "#64563f"), "#40362a", "#5f9a3a", "Glow#9bff5a"),
+          "Poison": (("#3a2a4c", "#4a3560", "#2e2140"), "#1c1228", "#6a4a86", "Glow#9dff2e"),
           "Cave": (("#6a6480", "#77708e", "#5c5672"), "#3d3850", "#9a94b0", "Glow#b45cff")}
 for name, (bricks, mortar, trim, glow) in THEMES.items():
     rnd = random.Random(name)
@@ -65,32 +67,14 @@ for i in range(7): m.box("#4a4a5c", (-4.8 + 1.6 * i, 0, 8.2), (.5, .5, 16.4), .0
 for z in (2.2, 6.2, 10.2, 14.2): m.box("#5c5c72", (0, 0, z), (11, .62, .55), .08, 1)
 done(m, "Bars")
 
-# ---- monsters (props, moved and squashed from the shot) ----
+# ---- props (the monsters and hammers are in powers.py) ----
 def eyes(m, y, z, s, gap, brow, glow=None):
     for x in (-1, 1):
         m.ball("#ffffff", (x * gap, y, z), s, (1, .5, 1.15), sub=3); m.ball(glow or "#15131c", (x * gap * .86, y - s * .42, z - s * .05), s * .5, (1, .5, 1.2), sub=2)
         m.box(brow, (x * gap, y - s * .35, z + s * 1.05), (s * 2.1, s * .5, s * .5), s * .12, 2, rot=(0, x * -.45, 0))
-for name, c, c2 in (("Slime", "#2aa8f2", "#1a7fd0"), ("SlimeTeal", "#1fd0b8", "#129a90")):
-    m = Model(); m.ball(c, (0, 0, 1.15), 1.5, (1, .95, .82), sub=4); m.cyl(c2, (0, 0, .16), 1.75, .34, n=28, bevel=.14, seg=3)
-    for i, a in enumerate((.3, 1.6, 2.8, 4.1, 5.2)): m.ball(c2, (1.55 * math.cos(a), 1.5 * math.sin(a), .22), .42 + .1 * (i % 2), (1, 1, .6), sub=2)
-    m.ball("#dff6ff", (-.62, -.7, 1.95), .24, (1.3, .6, .9), sub=2); m.ball("#dff6ff", (-.95, -.75, 1.6), .11, sub=2)
-    eyes(m, -1.22, 1.42, .34, .5, c2); m.box("#123a5c", (0, -1.42, .8), (.9, .12, .34), .1, 2)
-    for x in (-.24, .24): m.cyl("#ffffff", (x, -1.5, .86), .11, .28, r2=.01, n=6, rot=(PI, 0, 0))
-    done(m, name, sharp=70)
 m = Model(); m.cyl("Gold", (0, 0, .3), .8, .6, n=18, bevel=.05)
 for i in range(6): a = i * PI / 3; m.cyl("Gold", (.68 * math.cos(a), .68 * math.sin(a), .85), .26, .7, r2=.02, n=6); m.ball(("#ff3b5c", "#39c0ff")[i % 2], (.8 * math.cos(a), .8 * math.sin(a), .32), .13, sub=2)
 done(m, "Crown")
-m = Model(); R, R2 = "#e8392b", "#b3231f"                    # fire imp
-m.ball(R, (0, 0, 0), 1.25, (1, .92, 1), sub=4); m.ball("#ffb05a", (0, -.55, -.35), .85, (1, .8, .8), sub=3)
-for x in (-1, 1):
-    m.cyl("#ffe9c0", (x * .7, 0, 1.2), .26, 1.0, r2=.02, n=8, rot=(0, x * .5, 0)); m.cyl(R, (x * 1.25, 0, .45), .4, .9, r2=.02, n=6, rot=(0, x * 1.1, 0), sy=.5)
-    m.ball(R2, (x * 1.15, -.5, -.5), .32, sub=2); m.ball(R2, (x * .5, -.1, -1.25), .34, (1, 1.3, .8), sub=2)
-eyes(m, -1.0, .25, .34, .44, R2, "#ff8a1f"); m.box("#4a0f12", (0, -1.2, -.35), (1.0, .14, .36), .1, 2)
-for i in range(4): m.cyl("#ffffff", (-.36 + .24 * i, -1.3, -.25), .1, .24, r2=.01, n=5, rot=(PI, 0, 0))
-for i in range(5): m.cyl(("Glow#ff8a1f", "Glow#ffd23a")[i % 2], (-.4 + .2 * i, .1, 1.35 + .1 * (i % 2)), .24, .9, r2=.01, n=6, rot=(0, .15 * (i - 2), 0))
-done(m, "Imp", sharp=60)
-m = Model(); m.prism("#b3231f", [(0, 0), (1.0, 1.25), (2.5, 1.35), (2.1, .55), (1.75, -.1), (1.3, .15), (.95, -.5), (.55, -.15)], .14, bevel=.04)
-m.cyl("#7a1518", (1.2, -.06, .95), .09, 2.6, r2=.03, n=6, rot=(0, 1.05, 0)); done(m, "ImpWing")
 
 # ---- things to bonk ----
 m = Model(); m.cyl("#4a3a24", (0, 0, .1), 17, .5, n=48, bevel=.15); m.cyl("#5f4a2c", (0, 0, .3), 15.6, .3, n=48); rnd = random.Random(8)
@@ -127,38 +111,5 @@ for x in (-.25, .25): m.box("#3a2a1c", (x, -.7, 4.8), (.24, .06, .07), 0, rot=(0
 done(m, "Dummy")
 m = Model(); m.box("#8a5a34", (0, 0, 1.0), (5.2, 9, 1.4), .2, 2); m.box("#8a5a34", (0, 4.5, 2.6), (5.4, .6, 4.6), .25, 2); m.box("#ffffff", (0, 0, 1.95), (4.8, 8.4, .8), .3, 3); m.box("#ffffff", (0, 3.2, 2.65), (3.4, 1.7, .8), .35, 3); m.box("#3f8be8", (0, -1.6, 2.35), (5.0, 5.6, .7), .3, 3); done(m, "Bed")
 
-# ---- the hammer grows: stage by stage, then every power at once ----
-def grip(m, c, top, r, band):
-    m.cyl(c, (0, 0, (top - .75) / 2), r, top + .75, n=14, bevel=.03); m.ball(band, (0, 0, -.82), r * 1.5, sub=2)
-    for z in (-.4, -.1, .2): m.torus("#5a3722", (0, 0, z), r, .05, 14, 6)
-def head(m, c, c2, w, h, z):
-    m.cyl(c, (0, 0, z), h, w, "x", n=12, bevel=.07)
-    for s in (-1, 1): m.cyl(c2, (s * w / 2, 0, z), h * 1.12, .28, "x", n=12, bevel=.06)
-def bolt(m, c, x, y, z, s, flip=1): m.prism(c, [(a * s * flip, b * s) for a, b in ((-.05, .5), (.28, .5), (.1, .12), (.32, .12), (-.14, -.55), (-.02, -.06), (-.26, -.06))], .1, (x, y, z), bevel=.01)
-def crescent(m, c, x, y, z, s):
-    a = [(math.cos(t) * s, math.sin(t) * s) for t in [.9 + i * 4.5 / 14 for i in range(15)]]; b = [(.38 * s + math.cos(t) * s * .78, math.sin(t) * s * .78) for t in [5.1 - i * 3.95 / 12 for i in range(13)]]; m.prism(c, a + b, .2, (x, y, z), bevel=.02)
-m = Model(); grip(m, "#a8703f", 1.5, .14, "Glow#ffe14a"); head(m, "#cf9a62", "#a8703f", 1.5, .48, 1.85)
-for y, f in ((-.5, 1), (.5, -1)): bolt(m, "Glow#ffe14a", 0, y, 1.85, .8, f)
-for s in (-1, 1): m.cyl("Glow#ffe14a", (s * .5, 0, 1.85), .5, .08, "x", n=12)
-done(m, "HamP1")
-m = Model(); grip(m, "#a8703f", 1.8, .16, "Glow#ffe14a"); head(m, "#cf9a62", "#8a5a34", 1.8, .56, 2.2)
-for y, f in ((-.57, 1), (.57, -1)): bolt(m, "Glow#ffe14a", .42, y, 2.2, .8, f)
-for i in range(7): x = -.95 + .2 * i; m.ball("#6b4a26", (x, 0, 2.62), .34, (1, 1.5, .6), sub=2); m.cyl("#6b4a26", (x, -.52, 2.3 - .09 * (i % 3)), .13, .7 + .2 * (i % 3), r2=.06, n=8)
-crescent(m, "Glow#fff2b0", 0, 0, 3.3, .62); done(m, "HamP2")
-m = Model(); grip(m, "#4a3a5c", 2.0, .18, "Glow#b45cff"); head(m, "#8a93a8", "#3a2f52", 2.1, .66, 2.55)
-for y, f in ((-.67, 1), (.67, -1)): bolt(m, "Glow#ffe14a", 0, y, 2.55, 1.0, f)
-for s in (-1, 1):
-    m.cyl("Glow#b45cff", (s * .62, 0, 2.55), .7, .1, "x", n=12)
-    for k in range(5): a = k * 1.257; m.cyl("#7be05a", (s * 1.35, .42 * math.cos(a), 2.55 + .42 * math.sin(a)), .12, .55, "x", r2=.01, n=6) if s > 0 else m.cyl("#7be05a", (s * 1.35, .42 * math.cos(a), 2.55 + .42 * math.sin(a)), .01, .55, "x", r2=.12, n=6)
-crescent(m, "Glow#fff2b0", 0, 0, 3.75, .75); m.torus("Glow#7be8ff", (0, 0, 1.55), .5, .07, 24, 8, rot=(.3, .2, 0)); done(m, "HamP3")
-m = Model(); grip(m, "#fff6dc", 2.3, .21, "Glow#ffd23a"); head(m, "Gold", "#2a2142", 2.9, .92, 3.1)
-RAIN = ("Glow#39c0ff", "Glow#ff6a1f", "Glow#9fefff", "Glow#ffe14a", "Glow#b45cff", "Glow#7be05a")
-for s in (-1, 1):
-    m.cyl("Glow#ffd23a", (s * 1.58, 0, 3.1), .62, .12, "x", n=12)
-    for k in range(6): a = k * PI / 3 + .26; m.ball(RAIN[k], (s * .78, .98 * math.cos(a), 3.1 + .98 * math.sin(a)), .24, sub=1)
-    for k in range(3): m.prism("#fff6dc", [(0, 0), (1.25 - .25 * k, 1.0 - .12 * k), (.32, .22)], .14, (s * .3, .1, 3.85 - .3 * k), rot=(0, 0, 0 if s > 0 else PI), bevel=.03)
-for y, f in ((-.97, 1), (.97, -1)): bolt(m, "Glow#ffffff", 0, y, 3.1, 1.3, f)
-for z, c in ((-.5, RAIN[0]), (.5, RAIN[1]), (1.3, RAIN[4]), (1.8, RAIN[5])): m.torus(c, (0, 0, z), .26, .08, 18, 8)
-crescent(m, "Glow#fff2b0", 0, 0, 4.75, .9); done(m, "HamAll")
 for n, o in out.items(): print("KIT", n, sum(len(p.vertices) - 2 for p in o.data.polygons))
 export(GLB / "dungeon.glb")

@@ -21,4 +21,5 @@ npm run --silent cast
 npm run --silent town
 npm run --silent flood
 npm run --silent dungeon
+npm run --silent powers
 npm run --silent oldtown

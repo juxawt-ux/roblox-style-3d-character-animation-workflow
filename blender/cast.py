@@ -145,7 +145,7 @@ def extras_on(m, extras, hair):
             for i in range(10):
                 m.box("#1f2330", (-.9 + .2 * i, -.515, 3.08 + .2 * (i % 2)), (.2, .04, .2), 0)
 
-def golem(name, core, rocks, eyes, king=False):
+def golem(name, core, rocks, eyes, king=False, kind=None):
     """A rock giant on the same skeleton: a core that shows through the cracks."""
     reset(); m = Model(); rnd = random.Random(8)
     def shell(c, s, n, gap=.07, skip=None):
@@ -173,6 +173,15 @@ def golem(name, core, rocks, eyes, king=False):
         m.bone = "Spine"
         for x in (-1, 1):
             for k in range(3): m.cyl("#dff4ff", ((1.0 + .3 * k) * x, .05, 4.6 - .12 * k), .2, 1.0, r2=.01, n=6, rot=(0, (.25 + .3 * k) * x, 0))
+    if kind:                                            # tide: coral and tentacles, earth: moss, trunks and crystals
+        horn = lambda c, p, t, h, r=.2: m.cyl(c, p, r, h, r2=.01, n=6, rot=(0, t, 0))
+        C1, C2 = ("#ff6a4a", "#ffb08a") if kind == "tide" else ("Glow#7be05a", "#5fae3a")
+        for k, x in enumerate((-.62, -.31, 0, .31, .62)): horn(C1, (x, .05, 5.75 + .2 * (2 - abs(k - 2))), x * .7, 1.0 + .25 * (2 - abs(k - 2)), .19)
+        for i in range(7): z = 3.95 - .12 * (3 - abs(i - 3)); x = -.48 + .16 * i; m.cyl("#1f86a8" if kind == "tide" else "#4f8a30", (x, -.68, z), .11, .7 + .14 * (3 - abs(i - 3)), r2=.03, n=7, rot=(math.pi, 0, 0))
+        m.bone = "Spine"
+        for x in (-1, 1):
+            if kind == "earth": m.ball("#5fbe3a", (1.2 * x, .05, 4.5), .62, (1.15, 1.1, .4), sub=2, noise=.1)
+            for k in range(3): horn((C1, C2)[k % 2], ((1.0 + .32 * k) * x, .05, 4.75 - .1 * k), (.25 + .32 * k) * x, 1.25, .2)
     for s, x in (("L", 1), ("R", -1)):
         m.bone = f"Eye{s}"; m.box(eyes, (.29 * x, -.68, 4.66), (.34, .1, .19), .04, 1, rot=(0, .38 * x, 0))
     m.bone = "Mouth"; m.box(core if king else eyes, (0, -.66, 4.33), (.74, .06, .22), .03, 1)
@@ -267,6 +276,8 @@ if __name__ == "__main__":
     LAVA = dict(core="Glow#ff7418", rocks=("#3b2c36", "#4b3640", "#2f232c"), eyes="Glow#ffd23a")
     FROST = dict(core="Glow#4fd0ff", rocks=("#bfe6fb", "#98cff0", "#e2f5ff"), eyes="Glow#ff3347", king=True)
     STONE = dict(core="#5d626c", rocks=("#9aa0ab", "#868c98", "#a9aeb8"), eyes="#4a4e58")
-    for n, k in (("giant", LAVA), ("statue", STONE), ("frost", FROST)):
+    TIDE = dict(core="Glow#39e0ff", rocks=("#175a94", "#0f4478", "#1f74ac"), eyes="Glow#ff4a2a", kind="tide")
+    EARTH = dict(core="Glow#6fd04a", rocks=("#857a6a", "#6f6557", "#9a8f7c"), eyes="Glow#ffd23a", kind="earth")
+    for n, k in (("giant", LAVA), ("statue", STONE), ("frost", FROST), ("tide", TIDE), ("earth", EARTH)):
         if not only or n in only: golem(n, **k)
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "out/cast.blend"))

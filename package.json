@@ -8,6 +8,7 @@
     "render": "node tools/render.mjs",
     "cast": ".venv/bin/python blender/cast.py",
     "town": ".venv/bin/python blender/town.py",
+    "powers": ".venv/bin/python blender/powers.py",
     "dungeon": ".venv/bin/python blender/dungeon.py",
     "flood": ".venv/bin/python blender/flood.py",
     "oldtown": ".venv/bin/python blender/oldtown.py",
