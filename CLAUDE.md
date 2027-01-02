@@ -29,3 +29,4 @@ Commit and push sources to `main`. Never commit keys, `.env` files, packages, re
 - One hammer per power: after he steals a power the hammer looks like that power and nothing else. He never uses two at once; to use another he switches hammers.
 - Every floor's monsters must look dangerous and detailed, like the Frost King. Dungeon entrance: huge and frightening.
 - New models can be checked with `npm run film -- gallery --stills 0,1,2`.
+- Parts so far: `dungeon` (floors 1-5), `shadow` (floor 6, his shadow becomes a friend, ends on the eye of floor 7). Part 3 starts there.

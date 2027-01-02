@@ -107,7 +107,7 @@ export async function createDirector({ town, aspect, renderer, cast, duration })
     camera,
     // where the head of a held hammer is: person number, hammer name, studs above the grip
     // every hammer seen right now: [{ name, born, at: centre of its head, s }]
-    held: () => cur.actors.flatMap(a => a.group.visible ? Object.values(a.held).filter(o => o.visible).map(o => ({ ...o.userData.now, s: o.scale.x, at: new THREE.Vector3(0, 2.7, 0).applyMatrix4(o.matrixWorld.compose(o.position, o.quaternion, o.scale)).toArray() })) : []),
+    held: () => cur.actors.flatMap(a => a.group.visible ? Object.values(a.held).filter(o => o.visible).map(o => ({ ...o.userData.now, s: o.scale.x, side: new THREE.Vector3(-1, 0, 0).applyQuaternion(o.quaternion).toArray(), at: new THREE.Vector3(0, 2.7, 0).applyMatrix4(o.matrixWorld.compose(o.position, o.quaternion, o.scale)).toArray() })) : []),
     tip: (i, name, h) => { const o = cur.actors[i].held[name]; return new THREE.Vector3(0, h, 0).applyMatrix4(o.matrixWorld.compose(o.position, o.quaternion, o.scale)).toArray(); },
   };
 

@@ -249,4 +249,82 @@ tube(m, D, [(0, 0, -.5), (.3, 0, 4), (-.4, 0, 8), (.6, 0, 12)], 1.0, .3)
 for p in ([(.1, 0, 5), (2.6, .5, 7.4), (3.2, .3, 10)], [(-.2, 0, 7), (-2.8, -.4, 9), (-4.4, 0, 9.2)], [(.3, 0, 10), (2.2, 0, 12), (2.0, 0, 14)], [(-.3, 0, 9), (-1.4, 0, 12.5), (-.8, 0, 14.5)], [(-2.8, -.4, 9), (-3.2, 0, 11.4)]): tube(m, D, p, .4, .04, 7)
 done(m, "DeadTree")
 for n, o in out.items(): print("KIT", n, sum(len(p.vertices) - 2 for p in o.data.polygons))
+# ======== part two: the shadow world ========
+def skull(m, c, s, bone="#f3ead2", dark="#140d1c", eye="Glow#8dffb0", mat2="#d9cba6"):
+    x0, y0, z0 = c
+    m.ball(bone, (x0, y0, z0 + .12 * s), .95 * s, (1, 1.02, .92), sub=4); m.box(bone, (x0, y0 - .42 * s, z0 - .62 * s), (1.05 * s, .85 * s, .55 * s), .14 * s, 3)
+    for x in (-1, 1): m.ball(dark, (x0 + x * .38 * s, y0 - .78 * s, z0 + .05 * s), .31 * s, (1, .55, 1.05), sub=3); m.ball(eye, (x0 + x * .38 * s, y0 - .92 * s, z0 + .03 * s), .13 * s, (1, .6, 1), sub=2); m.ball(mat2, (x0 + x * .72 * s, y0 - .5 * s, z0 - .28 * s), .24 * s, sub=2); m.box(bone, (x0 + x * .38 * s, y0 - .86 * s, z0 + .4 * s), (.52 * s, .22 * s, .16 * s), .05 * s, 2, rot=(0, x * -.35, 0))
+    m.prism(dark, [(-.12 * s, -.12 * s), (.12 * s, -.12 * s), (0, .14 * s)], .12 * s, (x0, y0 - .93 * s, z0 - .25 * s), bevel=0)
+    for i in range(6): m.box("#fffaf0", (x0 + (-.4 + .16 * i) * s, y0 - .87 * s, z0 - .68 * s), (.13 * s, .1 * s, .3 * s), .03 * s, 1)
+# ---- ghost: a grinning ghost that wraps around the handle ----
+m = Model(); grip(m, "#5f7f9a", 1.7, .15, band="Glow#bff4ff", wrap="#d9f6ff"); m.ball("Glow#4f8298", (0, 0, 2.95), 1.05, (1.3, 1, 1.05), sub=4)
+for s in (-1, 1): tube(m, "Glow#4f8298", [(s * .9, 0, 2.8), (s * 1.6, -.1, 2.75), (s * 2.0, -.2, 3.15), (s * 2.25, -.2, 3.05)], .5, .1, 12)
+for i in range(9): a = i * TAU / 9; tube(m, "Glow#4f8298", [(1.05 * cos(a), .8 * sin(a), 2.6), (1.0 * cos(a), .75 * sin(a), 2.0), (1.15 * cos(a + .2), .85 * sin(a + .2), 1.55 - .25 * (i % 2))], .36, .03, 8)
+for y in (-1, 1):
+    for x in (-1, 1): m.ball("#10202c", (x * .42, y * .9, 3.15), .25, (.8, .5, 1.35), sub=3); m.ball("#ffffff", (x * .42 + .07, y * 1.02, 3.28), .07, sub=1)
+    m.ball("#10202c", (0, y * .96, 2.68), .32, (1, .45, .8), sub=3)
+done(m, "HamGhost", sharp=80)
+# ---- bones: a skull on crossed bones ----
+m = Model(); grip(m, "#efe4c8", 1.9, .19, band="#cdbb90", wrap="#4a2f5a"); skull(m, (0, -.1, 2.95), 1.05)
+for s in (-1, 1):
+    for z0, z1 in ((2.1, 3.75), (3.75, 2.1)): tube(m, "#efe4c8", [(s * .3, .35, 2.9), (s * 1.75, .35, z1)], .2, .17, 10); [m.ball("#f8f0da", (s * (1.8 + .1 * k), .35, z1 + .17 * k), .25, sub=3) for k in (-1, 1)]
+    for k in range(3): spike(m, "#f8f0da", (s * .95, .2, 2.7 + .35 * k), (s, .1, .25 * (k - 1)), .15, .8, 7)
+for i in range(3): spike(m, "#f8f0da", ((i - 1) * .4, .1, 3.7), ((i - 1) * .4, 0, 1), .17, .9, 7)
+done(m, "HamBone", sharp=60)
+# ---- dragon: its head is the hammer, teeth first ----
+def dragon_head(m, D="#b3201c", D2="#7a1216", L="#ffb02e"):
+    m.ball(D, (0, 0, 0), 1.0, (1, 1.1, .85), sub=4); m.box(D, (0, -1.25, .0), (1.15, 1.7, .62), .24, 3, taper=.8); m.box(D2, (0, -1.1, -.55), (.98, 1.5, .3), .12, 3); m.ball("Glow#ff7a10", (0, -1.0, -.33), .5, (.9, 1.4, .3), sub=2)
+    for s in (-1, 1):
+        m.ball(D2, (s * .36, -2.02, .22), .2, sub=3); m.ball("#1a0505", (s * .36, -2.18, .24), .09, sub=2)
+        m.ball("#160808", (s * .68, -.62, .38), .3, (.6, 1, .8), sub=3); m.ball("Glow#ffe14a", (s * .76, -.68, .38), .22, (.5, 1, .8), sub=3); m.box("#160808", (s * .87, -.72, .38), (.05, .07, .32), .02, 1); m.box(D2, (s * .66, -.68, .66), (.42, .9, .2), .07, 2, rot=(.25, s * .5, 0))
+        tube(m, L, [(s * .5, .3, .55), (s * .85, .9, 1.0), (s * .9, 1.5, 1.05), (s * .65, 2.05, 1.5)], .3, .02); tube(m, L, [(s * .85, .3, .1), (s * 1.35, .8, .2), (s * 1.5, 1.3, .55)], .2, .02)
+        for k in range(5): spike(m, "#fff6e0", (s * .5, -1.95 + .32 * k, -.22), (s * .1, 0, -1), .11, .42 if k % 2 == 0 else .28, 6); spike(m, "#fff6e0", (s * .42, -1.75 + .32 * k, -.5), (s * .1, 0, 1), .09, .28, 6)
+        tube(m, D2, [(s * .85, .2, -.25), (s * 1.3, .55, -.3), (s * 1.45, 1.0, -.05)], .2, .01)
+    for k in range(5): spike(m, L, (0, -1.3 + .5 * k, .38 + .12 * k), (0, .5, 1), .16, .5 + .1 * k, 5)
+from mathutils import Matrix
+m = Model(); grip(m, "#3a1a18", 1.9, .2, band="Gold", wrap="#7a1216"); m.xf = Matrix.Translation((-.35, 0, 2.85)) @ Matrix.Rotation(-PI / 2, 4, "Z") @ Matrix.Scale(.92, 4); dragon_head(m); m.xf = Matrix(); done(m, "HamDragon", sharp=55)
+# ---- gravity: a tiny black hole with a burning disc ----
+m = Model(); grip(m, "#2a1f4a", 1.55, .17, band="#8f7bff", wrap="#120c26"); m.ball("#020106", (0, 0, 2.95), .82, sub=5)
+for r, c, w in ((1.18, "Glow#fff0c0", .1), (1.4, "Glow#ffb040", .13), (1.66, "Glow#ff6a30", .12), (1.9, "Glow#a040ff", .1)): m.torus(c, (0, 0, 2.95), r, w, 56, 8, rot=(.42, .16, 0), squash=.4)
+m.torus("Glow#ffd890", (0, 0, 2.95), .93, .06, 48, 8, rot=(PI / 2, 0, 0))
+for s in (-1, 1): tube(m, "#8f7bff", [(s * .15, 0, 1.5), (s * .8, .1, 1.7), (s * 1.0, .15, 2.15)], .12, .02, 8)
+done(m, "HamGravity", sharp=80)
+# ---- sun: blinding, with two rows of rays ----
+m = Model(); grip(m, "#fff6dc", 1.7, .2, band="Gold", wrap="Gold"); m.ball("Glow#ffb81f", (0, 0, 3.0), 1.1, sub=5)
+for k in range(12): a = k * TAU / 12; d = (cos(a), 0, sin(a)); spike(m, "Glow#ffd94a" if k % 2 else "Gold", (1.05 * cos(a), 0, 3.0 + 1.05 * sin(a)), d, .27, 1.0 if k % 2 == 0 else .62, 4)
+for s in (-1, 1): m.torus("Gold", (0, s * .5, 3.0), 1.02, .09, 40, 8, rot=(PI / 2, 0, 0)); m.ball("Glow#fff6c8", (0, s * .62, 3.0), .62, (1, .6, 1), sub=4)
+done(m, "HamSun", sharp=60)
+# ---- the inhabitants ----
+m = Model(); W = "Glow#557f9a"; m.ball(W, (0, 0, 3.0), 1.5, (1, .9, 1.05), sub=4); m.cyl(W, (0, 0, 1.9), 1.55, 2.0, r2=1.42, n=28, sy=.9)
+for i in range(11): a = i * TAU / 11; tube(m, W, [(1.35 * cos(a), 1.2 * sin(a), 1.3), (1.5 * cos(a), 1.35 * sin(a), .7), (1.45 * cos(a + .15), 1.3 * sin(a + .15), .15 - .3 * (i % 2))], .46, .04, 9)
+for s in (-1, 1): tube(m, W, [(s * 1.3, -.3, 2.4), (s * 2.1, -.9, 2.7), (s * 2.3, -1.6, 2.5)], .42, .3, 10); [spike(m, W, (s * 2.3 + .2 * k, -1.75, 2.4), (.3 * k, -1, -.5), .14, .7, 7) for k in (-1, 0, 1)]; m.ball("#0c1420", (s * .52, -1.15, 3.35), .36, (.85, .5, 1.3), sub=3, rot=(0, s * .25, 0)); m.ball("Glow#ff4a6a", (s * .5, -1.35, 3.25), .12, sub=2)
+jaws(m, -1.22, 2.45, .72, .42, 7, "#0c1420", "#ffffff"); done(m, "Ghost", sharp=80)
+# a dragon curled up asleep: body, neck on the ground, folded wings, tail around it
+m = Model(); D, D2, L = "#b3201c", "#7a1216", "#ffb02e"; rnd = random.Random(3)
+m.ball(D, (1.2, 1.5, 2.1), 2.9, (1.35, 1.0, .85), sub=4); m.ball("#e0902e", (1.2, .6, 1.3), 2.5, (1.2, .9, .6), sub=3)
+tube(m, D, [(-1.6, .9, 2.3), (-3.6, .2, 2.5), (-5.0, -1.2, 1.9), (-5.0, -2.5, 1.25)], 1.35, .85, 14)
+tube(m, D, [(4.0, 1.6, 1.6), (6.4, 0, 1.0), (6.0, -2.6, .75), (3.0, -4.0, .6), (.2, -4.2, .5), (-1.4, -3.8, .6)], 1.3, .18, 12); m.prism(L, [(0, .9), (.55, 0), (0, -.5), (-.55, 0)], .25, (-1.9, -3.7, .75), rot=(0, PI / 2, .3))
+for i in range(9): t = i / 8; spike(m, L, (-1.8 + 5.6 * t, 1.4, 3.0 + 1.5 * sin(PI * (.1 + .85 * t))), (.25, .2, 1), .34, 1.1, 5)
+for i, p in enumerate(((-2.8, .5, 3.5), (-4.0, -.3, 3.5), (-4.9, -1.2, 2.9))): spike(m, L, p, (-.3, .3, 1), .28, .9, 5)
+for s, x in ((1, 2.9), (-1, -.6)): tube(m, D, [(x, -.4, 1.5), (x + .3, -1.6, 1.0), (x - .2, -2.5, .5)], .85, .55, 12); [spike(m, "#fff6e0", (x - .2 + .36 * k, -2.9, .35), (.2 * k, -1, -.15), .16, .6, 6) for k in (-1, 0, 1)]
+for y, k in ((.3, 1), (2.9, .9)):                       # wings folded over its back
+    m.prism(D2, [(-1.2 * k, 3.0), (.4, 5.9 * k), (2.0, 5.1 * k), (3.4, 5.5 * k), (4.4, 4.2 * k), (5.7, 3.9 * k), (5.0, 2.6), (3.0, 2.0)], .16, (0, y, 0), bevel=.04)
+    for p in ((.4, 5.9 * k), (3.4, 5.5 * k), (5.7, 3.9 * k)): tube(m, L, [(-.6, y, 3.1), (p[0], y, p[1])], .2, .07, 8)
+m.xf = Matrix.Translation((-5.0, -3.0, 1.35)) @ Matrix.Scale(1.35, 4); dragon_head(m); m.xf = Matrix()
+for s in (-1, 1): m.box(D, (-5.0 + s * 1.07, -3.95, 1.92), (.4, .95, .66), .15, 3)      # closed eyelids
+done(m, "Dragon", sharp=55)
+# the giant eye under the town, and one of its lids (rotate around x to open)
+m = Model(); m.ball("#f4e6c8", (0, 0, 0), 3.0, sub=5); m.ball("Glow#ff5a10", (0, -1.1, 0), 2.12, (1, 1, 1), sub=5); m.ball("Glow#ffc02e", (0, -1.72, 0), 1.56, sub=4); m.ball("#080208", (0, -2.55, 0), .9, (.36, 1, 1.35), sub=4)
+for i in range(16): a = i * TAU / 16; tube(m, "#c0281c", [(2.9 * cos(a), -.5, 2.9 * sin(a)), (2.55 * cos(a + .1), -1.55, 2.55 * sin(a + .1)), (2.1 * cos(a - .05), -2.1, 2.1 * sin(a - .05))], .07, .02, 5)
+done(m, "Eye", sharp=80)
+import bmesh
+m = Model(); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=3.25); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -.01], context="VERTS"); bmesh.ops.solidify(bm, geom=bm.faces, thickness=.2); m._take(bm, "#3a2a4a")
+for i in range(50): a = i * 2.4; h = .12 + .86 * i / 50; q = math.sqrt(1 - h * h); m.ball(("#4a365e", "#2e2040", "#5a4472")[i % 3], (3.25 * q * cos(a), 3.25 * q * sin(a), 3.25 * h), .42, (1, 1, .7), sub=1, noise=.12, seed=i)
+for i in range(22): a = -PI * (i + .5) / 22; spike(m, "#241833", (3.3 * cos(a), 3.3 * sin(a), .05), (cos(a), sin(a), .15), .17, .8, 6)
+done(m, "Lid", sharp=40)
+# a floating rock, flat on top
+m = Model(); rnd = random.Random(12); m.cyl("#4b3a72", (0, 0, -.5), 4, 1.0, n=14, bevel=.25)
+for i in range(26): a = i * 2.4; r = 3.4 * math.sqrt(1 - i / 26); m.ball(("#3a2c5c", "#4b3a72", "#2c2048")[i % 3], (r * cos(a), r * sin(a), -1.2 - 4.6 * i / 26), 1.5 - .9 * i / 26, sub=1, noise=.2, seed=i)
+for i in range(7): a = i * .9; spike(m, "Glow#b45cff" if i % 2 else "#2a1d46", (3.3 * cos(a), 3.3 * sin(a), 0), (cos(a) * .5, sin(a) * .5, 1), .35, 1.2 + .7 * (i % 3), 6)
+done(m, "Islet", sharp=30)
 export(GLB / "powers.glb")

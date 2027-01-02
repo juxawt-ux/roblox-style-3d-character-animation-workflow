@@ -13,6 +13,7 @@
   camera, sign flip, music drop and captions move with it. Re-render with `npm run film -- gravity --fresh`.
 - Films with many shots (`web/film/hammer.js`) run on `web/film/director.js`: each shot is a small block with a start word, camera, people and effects.
 - The hammer voice uses `npm run voice -- hammer --deep 50.62` (monster voice for the last line).
+- Hammer part two (shadow world) is the short `shadow`: `npm run film -- shadow`, then `npm run make -- shadow`.
 - Quick look at a few moments: `tools/stills.sh gravity 0,1.5,3`
 - Edit captions live: `npm run studio`
 - Move viewer for single characters: `npm run serve`

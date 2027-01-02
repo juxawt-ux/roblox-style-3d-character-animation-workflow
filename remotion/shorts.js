@@ -1,6 +1,7 @@
 import gravity from '../web/film/gravity.words.json';
 import hammer from '../web/film/hammer.words.json';
 import dungeon from '../web/film/dungeon.words.json';
+import shadow from '../web/film/shadow.words.json';
 import flood from '../web/film/flood.words.json';
 import huss from '../web/film/huss.words.json';
 // strong: words that get a bigger pop; a list uses the accent colour, an object sets one per word
@@ -15,6 +16,10 @@ export const shorts = [
     bonk: '#ffffff', bonked: '#ffffff', storm: '#8fb4ff', lightning: '#ffe14a', swamp: '#9fce5a', mud: '#d08a4a', moon: '#9fbaff', shadow: '#c77bff', tornado: '#dff2ff', wind: '#dff2ff', magnet: '#ff5a5a', metal: '#d5dbe8', cactus: '#7be05a', spikes: '#7be05a',
     clock: '#7be8ff', time: '#7be8ff', snoring: '#ff8fd0', sonic: '#ff8fd0', boom: '#ff8fd0', slimes: '#4fc3ff', imps: '#ff8a2a', ice: '#bfeaff', frost: '#bfeaff', king: '#ffd23a', froze: '#bfeaff', everything: '#ffd23a', thunder: '#ffe14a', legendary: '#ffd23a',
     shattered: '#bfeaff', slammed: '#ff4a5a', cried: '#8fdcff', six: '#c77bff', earth: '#ffc14a', golems: '#ffc14a', stuck: '#d08a4a', poison: '#a6ff3a', spider: '#c77bff', popped: '#a6ff3a', fried: '#ffe14a', gone: '#dff2ff' } },
+  { id: 'shadow', seconds: Math.ceil((shadow.at(-1).end + 1.5) * 30) / 30, words: shadow, end: { text: 'PART 3?', at: shadow.at(-1).end + .35 }, strong: {
+    shadow: '#c77bff', legendary: '#ffd23a', six: '#c77bff', wooden: '#d9a066', evil: '#ff4ae0', upside: '#c77bff', moon: '#9fbaff', powers: '#ffd23a', fire: '#ff8a2a', ice: '#bfeaff', lightning: '#ffe14a', steals: '#ffd23a', bonk: '#ffffff', bonked: '#ffffff',
+    ghost: '#bff4ff', invisible: '#bff4ff', skeleton: '#f3ead2', bone: '#8dffb0', army: '#8dffb0', dragon: '#ff7a1a', black: '#c8a0ff', hole: '#c8a0ff', gravity: '#c8a0ff', boom: '#ffd23a', bigger: '#ff4a5a', light: '#ffe14a', sun: '#ffd23a', power: '#ffd23a',
+    play: '#d8b0ff', lonely: '#d8b0ff', hammers: '#ffd23a', team: '#ff8fd0', hugged: '#ff8fd0', eye: '#ff6a1f', seven: '#ff5a3a' } },
   { id: 'huss', seconds: Math.ceil((huss.at(-1).end + 1.4) * 30) / 30, words: huss, strong: {
     huss: '#3ddc5a', dollar: '#3ddc5a', gold: '#ffd23a', broke: '#ff5a4a', shy: '#ff7ab8', raining: '#3ddc5a', money: '#3ddc5a', bank: '#8fb8ff',
     costs: '#ff3b2f', richest: '#ffd23a', pizza: '#ffb02e', oh: '#ff3b2f', no: '#ff3b2f' } },

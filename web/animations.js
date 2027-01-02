@@ -213,6 +213,10 @@ export const animations = [
       UpperArmL: [-46, -42, 0], LowerArmL: [-74, 0, 0], UpperArmR: [-88 - 10 * k, 0, -10], LowerArmR: [-12, 0, 0], blink: 1, mouth: [1.3, 1.6 + .6 * k] }); },
   },
   {
+    name: 'Hug', duration: 2, plant: true,                  // arms wide around someone on each side
+    pose: t => add(breathe(t), { Spine: [3, 5 * wave(t), 3 * wave(t)], Head: [4, 8 * wave(t), 5 * wave(t)], UpperArmL: [-32, 0, 62 + 3 * wave(t)], UpperArmR: [-32, 0, -62 - 3 * wave(t)], LowerArmL: [-34, 0, 0], LowerArmR: [-34, 0, 0], mouth: [1.2, 1.1], blink: 1 }),
+  },
+  {
     name: 'Swing', duration: .7, plant: true,               // overhead wind-up, smash, hold
     pose: keys([[0, { ...crouch(.15), Spine: [-14, 0, 0], Hips: [-5, 0, 0], UpperArmL: [-168, -14, 6], UpperArmR: [-168, 14, -6], LowerArmL: [-34, 0, 0], LowerArmR: [-34, 0, 0], mouth: [1.1, 1.6] }],
       [.3, { ...crouch(.28), Spine: [-22, 0, 0], Hips: [-8, 0, 0], UpperArmL: [-182, -14, 6], UpperArmR: [-182, 14, -6], LowerArmL: [-46, 0, 0], LowerArmR: [-46, 0, 0], mouth: [1.2, 1.9] }],

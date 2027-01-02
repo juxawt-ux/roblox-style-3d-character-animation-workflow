@@ -21,6 +21,10 @@ for s, x in (("L", 1), ("R", -1)):
 
 def face(m, skin, girl, brow, blush="#f58f84"):
     Y = -.625
+    if girl == "pal":                                   # the shadow once he stops pretending: big soft eyes, tiny sad mouth
+        for s, x in (("L", 1), ("R", -1)): m.bone = f"Eye{s}"; m.ball("Glow#d58bff", (.28 * x, Y, 4.66), .23, (.8, .2, 1), sub=3); m.ball("#ffffff", (.28 * x + .05, Y - .045, 4.75), .06, (1, .4, 1), sub=1); m.bone = "Brows"; m.box("#3a2a5a", (.3 * x, Y - .01, 4.98), (.28, .05, .07), .02, rot=(0, .4 * x, 0))
+        m.bone = "Mouth"; m.prism("Glow#b45cff", [(.17 * math.cos(a), .15 * math.sin(a)) for a in (-math.pi * i / 10 for i in range(11))], .05, (0, Y, 4.38), bevel=0)
+        m.bone = "MouthO"; m.ball("Glow#b45cff", (0, Y, 4.33), .1, (1, .2, 1), sub=2); return
     if girl == "shade":                                 # only two burning eyes and a jagged grin
         for s, x in (("L", 1), ("R", -1)): m.bone = f"Eye{s}"; m.box("Glow#d58bff", (.28 * x, Y, 4.7), (.32, .06, .17), .03, 1, rot=(0, -.38 * x, 0))
         m.bone = "Head"; m.prism("Glow#b45cff", [(-.36, .07), (-.24, -.02), (-.18, .05), (-.08, -.05), (0, .03), (.08, -.05), (.18, .05), (.24, -.02), (.36, .07), (.22, -.14), (0, -.19), (-.22, -.14)], .05, (0, Y, 4.34), bevel=0); return
@@ -197,6 +201,30 @@ def golem(name, core, rocks, eyes, king=False, kind=None):
         m.bone = f"Foot{s}"; m.box(rocks[0], (x, -.1, .2), (1.08, 1.3, .4), .1, 2)
     rigged(m, name, 30)
 
+def skeleton(name, bone="#efe4c8", dark="#1a1024", eye="Glow#8dffb0"):
+    """A bony soldier on the same rig."""
+    reset(); m = Model(); B2 = "#d2c39c"
+    knob = lambda b, c, r: (setattr(m, "bone", b), m.ball(bone, c, r, sub=3))
+    m.bone = "Hips"; m.box(bone, (0, 0, 2.18), (1.3, .6, .36), .14, 3); [m.ball(bone, (.5 * x, 0, 2.22), .36, (1, .8, .9), sub=3) for x in (-1, 1)]
+    m.bone = "Spine"
+    for i in range(6): m.cyl(B2, (0, .12, 2.5 + .25 * i), .2, .17, n=12, bevel=.04)
+    for i in range(4): m.torus(bone, (0, 0, 2.85 + .29 * i), .72 + .06 * i, .095, 28, 8, squash=1.1)
+    m.box(bone, (0, -.72, 3.3), (.22, .14, 1.0), .05, 2); [m.cyl(bone, (.85 * x, 0, 3.86), .13, 1.4, "x", n=12, bevel=.04) for x in (-1, 1)]
+    m.bone = "Head"; m.ball(bone, (0, .02, 4.82), .74, (1, 1, .9), sub=4); m.box(bone, (0, -.3, 4.42), (.88, .72, .4), .12, 3)
+    for x in (-1, 1): m.ball(dark, (.29 * x, -.58, 4.78), .24, (1, .5, 1.1), sub=3); m.box(bone, (.29 * x, -.68, 5.05), (.42, .2, .14), .04, 2, rot=(0, .35 * x, 0))
+    m.prism(dark, [(-.08, -.08), (.08, -.08), (0, .1)], .1, (0, -.72, 4.56), bevel=0); [m.box("#fffaf0", (-.3 + .15 * i, -.68, 4.32), (.12, .08, .24), .03, 1) for i in range(5)]
+    m.cyl("#5d636e", (0, .05, 5.3), .8, .4, n=22, r2=.62, bevel=.06); m.ball("#5d636e", (0, .05, 5.45), .62, (1, 1, .6), sub=3); m.cyl("#8a92a0", (0, .05, 5.98), .12, .5, n=8, r2=.01)
+    for s, x in (("L", 1), ("R", -1)): m.bone = f"Eye{s}"; m.ball(eye, (.29 * x, -.68, 4.78), .11, (1, .6, 1), sub=2)
+    for s, x in (("L", 1.5), ("R", -1.5)):
+        knob(f"UpperArm{s}", (x, 0, 3.7), .3); m.cyl(bone, (x, 0, 3.3), .15, .8, n=12)
+        knob(f"LowerArm{s}", (x, 0, 2.92), .24); [m.cyl(bone, (x + k * .1, 0, 2.6), .085, .6, n=10) for k in (-1, 1)]
+        knob(f"Hand{s}", (x, 0, 2.28), .26); [m.cyl(bone, (x + .15 * k, -.05, 2.0), .07, .34, n=8, bevel=.02) for k in (-1, 0, 1)]
+    for s, x in (("L", .5), ("R", -.5)):
+        m.bone = f"UpperLeg{s}"; m.cyl(bone, (x, 0, 1.6), .17, .9, n=12)
+        knob(f"LowerLeg{s}", (x, 0, 1.12), .27); m.cyl(bone, (x, 0, .72), .14, .7, n=12)
+        m.bone = f"Foot{s}"; m.box(bone, (x, -.14, .17), (.5, .95, .32), .12, 3)
+    rigged(m, name, 50)
+
 def build(name, skin, hairstyle, haircol, top, sleeve, pants, shoes, style="tee", accent="#ffffff", girl=False, brow=None, extras=()):
     reset()
     m = Model()
@@ -268,6 +296,8 @@ CAST = {
 }
 CAST["hero"] = CAST["milo"] | dict(extras=("freckles", "headband", "cape"))
 CAST["shade"] = dict(skin="#1a1428", hairstyle="spiky", haircol="#120d1e", top="#1d1630", sleeve="#1d1630", pants="#141022", shoes="#120d1e", style="plain", brow="#0c0914", girl="shade")
+CAST["pal"] = CAST["shade"] | dict(girl="pal")
+CAST["shadegus"] = CAST["shade"] | dict(hairstyle="elder", haircol="#33264e", top="#241a3c", style="jacket", accent="#3a2c58", extras=("moustache",))
 CAST["rich"] = CAST["milo"] | dict(extras=("freckles", "shades", "chain"))
 if __name__ == "__main__":
     only = sys.argv[1:]                                 # npm run cast -- milo giant
@@ -280,4 +310,5 @@ if __name__ == "__main__":
     EARTH = dict(core="Glow#ffb020", rocks=("#857a6a", "#6f6557", "#9a8f7c"), eyes="Glow#ff3b1f", kind="earth")
     for n, k in (("giant", LAVA), ("statue", STONE), ("frost", FROST), ("tide", TIDE), ("earth", EARTH)):
         if not only or n in only: golem(n, **k)
+    if not only or "bones" in only: skeleton("bones")
     bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "out/cast.blend"))
