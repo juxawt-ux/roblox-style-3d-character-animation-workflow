@@ -19,3 +19,6 @@ sed -i "s#^import opentype from .*#import opentype from '../libs/opentype.module
 npm run --silent model
 npm run --silent cast
 npm run --silent town
+npm run --silent flood
+npm run --silent dungeon
+npm run --silent oldtown

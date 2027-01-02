@@ -21,7 +21,7 @@ export function ground(color, body, roughness = .85) {
   m.customProgramCacheKey = () => body;
   return m;
 }
-const GROUND = {
+export const GROUND = {
   asphalt: ground(0x565f78, 'c *= .9 + .2 * fbm(p * .12); c *= 1. + (.16 * vn(p * 7.) - .08) * (1. - far); c = mix(c, c * .8, .5 * smoothstep(.62, .66, vn(p * vec2(.11, .07) + 9.)));'),
   grass: ground(0x5fc22d, 'c *= .82 + .36 * fbm(p * .09); c *= 1. + (.34 * vn(p * vec2(6., 3.)) - .17) * (1. - far); c.r *= 1. + .25 * vn(p * .05 + 4.);'),
   walk: ground(0xece5dc, 'vec2 q = p / 4.; vec2 g = abs(fract(q) - .5); c *= .94 + .1 * h21(floor(q)); c *= 1. - .28 * smoothstep(.478, .49, max(g.x, g.y)) * (1. - far);', .7),
@@ -29,7 +29,7 @@ const GROUND = {
   white: ground(0xffffff, 'c *= .93 + .1 * vn(p * 3.);'), yellow: ground(0xffc61a, 'c *= .93 + .1 * vn(p * 3.);'),
 };
 
-export async function createTown({ packs = [] } = {}) {
+export async function createTown({ packs = [], layout } = {}) {
   const scene = new THREE.Scene(), r = rng(7), kit = {}, lists = {};
   const gltf = await new GLTFLoader().loadAsync('../models/town.glb');
   for (const o of gltf.scene.children) {
@@ -50,6 +50,9 @@ export async function createTown({ packs = [] } = {}) {
     const g = t ? new THREE.BoxGeometry(w, t, d).translate(0, -t / 2, 0) : new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, GROUND[kind]); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
   };
+  let balloons = [];
+  if (layout) layout({ scene, place, slab, r, lists });
+  else {
   // ---- ground ----
   slab('grass', 0, -200, 2400, 2000, -.25);
   const CROSS = [52, 150];
@@ -106,20 +109,22 @@ export async function createTown({ packs = [] } = {}) {
   }
   const mountains = place('Mountains', 0, 60);
   for (let i = 0; i < 13; i++) place('Cloud', (i % 7 - 3) * 105 + 50 * r(), -330 - 150 * r(), { y: 150 + 105 * r(), s: 2.6 + 2.4 * r() });
-  const balloons = [[-62, 78, -120, '#2f6bff'], [70, 92, -150, '#ff4f5e'], [-120, 105, -210, '#ffb51f'], [38, 112, -240, '#9a5bf0'], [120, 74, -110, '#18b8a0']]
+  balloons = [[-62, 78, -120, '#2f6bff'], [70, 92, -150, '#ff4f5e'], [-120, 105, -210, '#ffb51f'], [38, 112, -240, '#9a5bf0'], [120, 74, -110, '#18b8a0']]
     .map(([x, y, z, tint]) => place('Balloon', x, z, { y, tint, s: 1.1, live: true }));
   lists.Mountains = [mountains];
+  }
 
   // ---- sky: blue gradient with soft drifting cloud wisps ----
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1400, 48, 24), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { moon: { value: 1 }, t: { value: 0 }, night: { value: 0 }, ember: { value: 0 } },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { moon: { value: 1 }, dusk: { value: layout ? 1 : 0 }, t: { value: 0 }, night: { value: 0 }, ember: { value: 0 } },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform float t, night, ember, moon; varying vec3 d; ${NOISE}
+    fragmentShader: `uniform float t, night, ember, moon, dusk; varying vec3 d; ${NOISE}
       void main(){ vec3 n = normalize(d); float y = max(n.y, 0.);
         vec3 c = mix(vec3(.50, .80, .98), vec3(.055, .33, .86), pow(smoothstep(0., .62, y), .62));
         vec2 p = n.xz / (y + .22) * 1.5 + vec2(t * .004, 0.);
         float f = smoothstep(.54, .84, fbm(p * vec2(1.2, 2.1) + 3.1)) * smoothstep(.05, .2, y);
-        c = mix(c, vec3(1.), f * .85);
+        if (dusk > 0.) c = mix(mix(vec3(1.0, .62, .34), vec3(.98, .44, .46), smoothstep(0., .22, y)), mix(vec3(.62, .36, .68), vec3(.16, .20, .56), smoothstep(.35, .95, y)), smoothstep(.16, .55, y)) + vec3(1., .55, .2) * .7 * exp(-distance(n, normalize(vec3(-.42, .10, -.9))) * 5.);
+        c = mix(c, mix(vec3(1.), vec3(1., .74, .62), dusk), f * .85);
         if (night > 0.) {
           vec3 k = mix(vec3(.075, .10, .30), vec3(.012, .018, .085), smoothstep(0., .6, y));
           vec2 g = vec2(atan(n.x, -n.z) * 60., n.y * 70.), ce = floor(g); float s = h21(ce); vec2 o = fract(g) - .5 - .6 * (vec2(h21(ce + 3.), h21(ce + 7.)) - .5);
@@ -129,11 +134,12 @@ export async function createTown({ packs = [] } = {}) {
           c = mix(c, k, night); }
         gl_FragColor = vec4(c, 1.); }` }));
   sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
-  scene.fog = new THREE.Fog(new THREE.Color().setRGB(.50, .80, .98), 230, 1700);
+  const haze = layout ? [.96, .62, .48] : [.50, .80, .98];
+  scene.fog = new THREE.Fog(new THREE.Color().setRGB(...haze), 230, 1700);
 
   // ---- turn the queued copies into instanced meshes ----
   const ground0 = scene.children.filter(o => o !== sky), statics = [...ground0];      // everything that makes up the town
-  const live = [], NO_SHADOW = /Volcano|Tower\d|Mountains|Cloud|Balloon/;
+  const live = [], NO_SHADOW = /Volcano|Tower\d|Mountains|Hills|Castle|Windmill|Cloud|Balloon/;
   const c = new THREE.Color();
   const build = (key, hs) => {
     const name = key.replace('*', ''); if (!kit[name]) throw new Error('No kit part ' + name);
@@ -160,7 +166,7 @@ export async function createTown({ packs = [] } = {}) {
     // 0 day, 1 night: sky, haze, windows and lamps
     setNight(k, ember = 0) {
       sky.material.uniforms.night.value = k; sky.material.uniforms.ember.value = ember;
-      scene.fog.color.setRGB(.50 - .44 * k + .10 * ember * k, .80 - .72 * k, .98 - .74 * k);
+      scene.fog.color.setRGB(haze[0] + (.06 - haze[0]) * k + .10 * ember * k, haze[1] + (.08 - haze[1]) * k, haze[2] + (.24 - haze[2]) * k);
       for (const ms of Object.values(kit)) for (const { material: m } of ms) {
         if (m.name === 'Glass') { m.emissive.set(0xffb648); m.emissiveIntensity = .85 * k; }
         if (/Lamp/.test(m.name)) m.emissiveIntensity = .5 + 1.9 * k;

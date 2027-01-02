@@ -1,6 +1,7 @@
 import gravity from '../web/film/gravity.words.json';
 import hammer from '../web/film/hammer.words.json';
 import dungeon from '../web/film/dungeon.words.json';
+import flood from '../web/film/flood.words.json';
 import huss from '../web/film/huss.words.json';
 // strong: words that get a bigger pop; a list uses the accent colour, an object sets one per word
 const lastD = dungeon.at(-1).end, last = hammer.at(-1).end;
@@ -17,4 +18,7 @@ export const shorts = [
   { id: 'huss', seconds: Math.ceil((huss.at(-1).end + 1.4) * 30) / 30, words: huss, strong: {
     huss: '#3ddc5a', dollar: '#3ddc5a', gold: '#ffd23a', broke: '#ff5a4a', shy: '#ff7ab8', raining: '#3ddc5a', money: '#3ddc5a', bank: '#8fb8ff',
     costs: '#ff3b2f', richest: '#ffd23a', pizza: '#ffb02e', oh: '#ff3b2f', no: '#ff3b2f' } },
+  { id: 'flood', seconds: Math.ceil((flood.at(-1).end + 1.4) * 30) / 30, words: flood, strong: {
+    huss: '#3ddc5a', ssuh: '#c77bff', backwards: '#c77bff', dollar: '#3ddc5a', gold: '#ffd23a', biggest: '#ffd23a', money: '#3ddc5a', dollars: '#3ddc5a', streets: '#3ddc5a', floated: '#ff7ab8', drowning: '#ff5a4a',
+    thousand: '#ff5a4a', million: '#ff3b2f', sky: '#8fdcff', saved: '#7be04a', cheered: '#ffd23a', lost: '#ff5a4a', oh: '#ff3b2f', no: '#ff3b2f' } },
 ];

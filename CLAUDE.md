@@ -9,7 +9,7 @@ The ElevenLabs connector must be on; if it is missing, say so.
 ## Order of work
 1. **Story**: short hook, build-up, twist, strong ending, about 30-45 s. Follow a reference in style and pacing, but keep characters and story original. Save the script in `scripts/<short>.md`.
 2. **Voice**: make it yourself with ElevenLabs, voice Chase `6AeMEyThQGg0j3LDTqnQ`, model `eleven_v4`, one take (credits are limited). Save `audio/raw/<short>.mp3` and `.words.json`, then `npm run voice` makes it high and fast with FFmpeg.
-3. **Models**: Blender scripts in `blender/`. Reuse the cast, town and props, add what the story needs.
+3. **Models**: Blender scripts in `blender/`. Reuse the cast and props, add what the story needs. Different stories get different towns: `town.js` (modern, Hammer series) and `oldtown.js` (sunset old town, Huss series) exist; a new series gets its own.
 4. **Animation**: Three.js, `web/film/<short>.js` on `director.js`. Full scenes, lively moves, 3D pop-up words, signs and cards. Every cut is timed from the narration words.
 5. **Sound**: music and effects (pops, whooshes, boings) written in JavaScript, `audio/<short>.mjs` with `synth.mjs`. No samples.
 6. **Final**: Remotion word-by-word captions, each on its beat (`remotion/shorts.js`), then `npm run film` and `npm run make`.
@@ -19,7 +19,7 @@ The ElevenLabs connector must be on; if it is missing, say so.
 ## Quality checks before sending
 - Look at stills of every shot, then a small preview of all frames (`--width 270 --samples 2`), then the final video.
 - Faces free, titles and numbers inside the frame, held objects visible, no flicker, no blown-out light.
-- Final file: 1080x1920, 30 fps, H.264 yuv420p with AAC, about -14.5 LUFS, captions in sync. Check it, then send the MP4 in the chat so it can be saved on a phone and uploaded to TikTok.
+- Final file: 1080x1920, 30 fps, H.264 yuv420p with AAC, about -14.5 LUFS, captions in sync. Check it, then send the MP4 in the chat so it can be saved on a phone and uploaded to TikTok, with a ready TikTok caption and hashtags.
 - Render in the background (roughly 1-1.5 hours for 45 s) and tell the user honestly how long is left.
 
 ## Saving

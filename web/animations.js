@@ -248,4 +248,20 @@ export const animations = [
     pose: t => add(crouch(.1 + .08 * wave(t * 2)), { Spine: [12, 7 * wave(t), 0], Head: [-20, 0, 5 * wave(t)], UpperArmL: [-136 + 16 * wave(t), 0, 8], UpperArmR: [-136 - 16 * wave(t), 0, -8],
       LowerArmL: [-16 + 12 * wave(t, .2), 0, 0], LowerArmR: [-16 - 12 * wave(t, .2), 0, 0], mouth: [1.15, 1.6] }),
   },
+  // ---- the flood story ----
+  {
+    name: 'Climb', duration: .7, free: true,                // hand over hand up a wall
+    pose: t => ({
+      Hips: [6, 0, 6 * wave(t)], Spine: [4, 8 * wave(t), 0], Head: [-26, 0, 0],
+      UpperArmL: [-128 + 34 * wave(t), 0, 12], LowerArmL: [-28 - 26 * wave(t), 0, 0], UpperArmR: [-128 - 34 * wave(t), 0, -12], LowerArmR: [-28 + 26 * wave(t), 0, 0],
+      UpperLegL: [-46 + 30 * wave(t), 0, 14], LowerLegL: [66 - 20 * wave(t), 0, 0], UpperLegR: [-46 - 30 * wave(t), 0, -14], LowerLegR: [66 + 20 * wave(t), 0, 0], mouth: [.7, .8],
+    }),
+  },
+  {
+    name: 'Swim', duration: 1.1, free: true,                // stuck in deep money, both arms waving for help
+    pose: t => ({
+      Spine: [3, 9 * wave(t), 6 * wave(t, .2)], Head: [-16, 0, 7 * wave(t)],
+      UpperArmL: [-20, 0, 128 + 24 * wave(t)], UpperArmR: [-20, 0, -128 + 24 * wave(t)], LowerArmL: [-22 + 14 * wave(t, .3), 0, 0], LowerArmR: [-22 - 14 * wave(t, .3), 0, 0], mouth: [1.15, 1.7], shock: 1,
+    }),
+  },
 ];
